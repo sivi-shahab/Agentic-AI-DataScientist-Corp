@@ -134,5 +134,5 @@ Skill on-demand tidak menambah konteks agent. Daftarnya ditulis di file agent da
 5. **Konteks `ml-engineer`** sekitar 1.231 baris. Apakah `k8s-security-policies` (347 baris) dan `python-testing-patterns` (278 baris) perlu di-preload, atau cukup disimpan di pustaka?
 6. **Paket GenAI MLflow:** dilokalkan sekarang, atau ditunda sampai ada use case GenAI/RAG?
 7. **Isi `vendor/`:** apakah skill yang ditolak (sekarang 17) tetap disimpan di repo sebagai referensi, atau dihapus?
-8. **Kepemilikan tool data engineering:** apakah dbt, DuckDB, catalog, dan DVC tetap dipegang `data-scientist` dan dlt/Spark/Kafka/Flink dipegang `ml-engineer`? Atau ownership dbt dan catalog sebaiknya dipindah ke tim data platform manusia?
+8. ~~**Kepemilikan tool data engineering**~~ **DIPUTUSKAN 2026-12-12 (user): tetap di `data-scientist`.** dbt, DuckDB, data catalog/lineage, dan DVC dipegang `data-scientist`; dlt, Spark, Kafka/Flink, dan AutoGluon dipegang `ml-engineer`. Sudah sesuai dengan `skills_catalog.py`, jadi tidak ada perubahan konfigurasi.
 9. **Paket mirror:** tool mana yang disetujui masuk mirror internal? Saat ini dbt-core, duckdb, dvc, dlt, pyspark, confluent-kafka, apache-flink, autogluon, dan datahub CLI belum ada di venv. AutoGluon membawa dependensi besar.
