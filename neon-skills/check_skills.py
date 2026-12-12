@@ -18,9 +18,12 @@ locked = json.loads(lock_path.read_text(encoding="utf-8")) if lock_path.is_file(
 
 problems, total = [], 0
 for f in sorted((root / ".claude/agents").glob("*.md")):
-    fm = f.read_text(encoding="utf-8").split("\n---\n", 1)[0] + "\n"
+    text = f.read_text(encoding="utf-8")
+    fm = text.split("\n---\n", 1)[0] + "\n"
     m = re.search(r"\nskills:\n((?:  - .+\n)+)", fm)
-    for s in re.findall(r"  - (\S+)", m.group(1) if m else ""):
+    refs = re.findall(r"  - (\S+)", m.group(1) if m else "")
+    refs += re.findall(r"`\.claude/skills/([\w-]+)/SKILL\.md`", text)  # on-demand references in the body
+    for s in refs:
         total += 1
         if not (skills_dir / s / "SKILL.md").is_file():
             problems.append(f"{f.stem}: {s} not in repo .claude/skills/")

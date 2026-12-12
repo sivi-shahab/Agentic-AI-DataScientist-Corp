@@ -6,6 +6,13 @@
     "files": 4,
     "sha256": "d357bb8264b5c7708a180cf6e201b2608c6de52fa6dc2013fdfa7fb92a24d745"
   },
+  "adding-dbt-unit-test": {
+    "source": "~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/adding-dbt-unit-test",
+    "status": "on_demand",
+    "note": "Apache-2.0; skip dbt Cloud/MCP/hub sections",
+    "files": 14,
+    "sha256": "520af84caacccd0644ecb623084748a486993304589c2ee49bac15f71b44fbee"
+  },
   "agent-evaluation": {
     "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/agent-evaluation",
     "status": "deferred",
@@ -62,6 +69,13 @@
     "files": 1,
     "sha256": "64ab1b2acff26d959f96eec28adb6c3c2decaa47eff685ecf050807c638cebc4"
   },
+  "building-automl-pipelines": {
+    "source": "~/.claude/plugins/cache/claude-code-plugins-plus/automl-pipeline-builder/1.25.0/skills/building-automl-pipelines",
+    "status": "rejected",
+    "note": "no AutoGluon, reads raw rows, pickle export; see neon-autogluon",
+    "files": 11,
+    "sha256": "3e3be636e13dfe4b450be2344a5b89194d9cba2365dec769c3a53dd66e3d09a1"
+  },
   "creating-data-visualizations": {
     "source": "~/.claude/plugins/cache/claude-code-plugins-plus/data-visualization-creator/1.21.0/skills/creating-data-visualizations",
     "status": "rejected",
@@ -103,6 +117,13 @@
     "note": "LLM fine-tuning only; see neon-leakage-oot",
     "files": 3,
     "sha256": "55545be0c43f02be0a16c439b1a64da15422236471c9b097087f92c82342377a"
+  },
+  "dbt-transformation-patterns": {
+    "source": "~/.claude/skills/dbt-transformation-patterns",
+    "status": "library",
+    "note": "carries raw email to marts, deprecated tests:; distilled into neon-dbt",
+    "files": 2,
+    "sha256": "d61a91900a3ffc599e5112fb8bcd9c73e8b98854fd54ff4353db26c75b44b201"
   },
   "debug-agent": {
     "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/debug-agent",
@@ -173,6 +194,13 @@
     "note": "rollback = git revert",
     "files": 2,
     "sha256": "1092b093dfdf2c1dc5ab64a9ae5101cc45f2f9d03e9b6fa772545ba6b16cbbcf"
+  },
+  "ingesting-data": {
+    "source": "~/.claude/plugins/cache/ai-design-components/infrastructure-skills/76551b7b19eb/skills/ingesting-data",
+    "status": "library",
+    "note": "MIT; AWS/SaaS centric, plaintext DB password example; see neon-dlt",
+    "files": 11,
+    "sha256": "f6f6a5437eec95d3c7c3515687815f41a79235fd95fce389644768cd8cce252c"
   },
   "instrumenting-with-mlflow-tracing": {
     "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/instrumenting-with-mlflow-tracing",
@@ -307,6 +335,13 @@
     "files": 1,
     "sha256": "22e17a0d05317aaf99d481005fb2af135bbab25bb6fb20343737980b9ad8c2a7"
   },
+  "running-dbt-commands": {
+    "source": "~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/running-dbt-commands",
+    "status": "on_demand",
+    "note": "Apache-2.0; skip dbt Cloud/MCP/hub sections",
+    "files": 1,
+    "sha256": "7915a9aa94196c9d6dd1e7f06279ef7f4bf7236eb86c7224ec9208b341b24de3"
+  },
   "sagemaker-mlflow": {
     "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/sagemaker-mlflow",
     "status": "rejected",
@@ -335,12 +370,33 @@
     "files": 2,
     "sha256": "71b7d9d4fabbbd85bac9a29e8f8a8c2d5b20fb50065e1c3f59726b6d91da3fb4"
   },
+  "spark-engineer": {
+    "source": "~/.claude/plugins/cache/fullstack-dev-skills/fullstack-dev-skills/0.4.20/skills/spark-engineer",
+    "status": "library",
+    "note": "MIT; L121 partition advice wrong (use 128-256 MB / 2-4 tasks per core)",
+    "files": 6,
+    "sha256": "69066e71144ebd9c9a0ca9d9096090d0e4f7789344db7d380179b9b5782d0040"
+  },
+  "spark-optimization": {
+    "source": "~/.claude/skills/spark-optimization",
+    "status": "on_demand",
+    "note": "replace s3:// with internal paths",
+    "files": 2,
+    "sha256": "506def8477effd2fd36a7d539df2216c8cec3a66e3ed1d6b8e1179c9090dbe99"
+  },
   "statistical-analysis": {
     "source": "~/.claude/skills/statistical-analysis",
     "status": "preload",
     "note": "",
     "files": 1,
     "sha256": "277f41b3b27a069ae93d9b1636260e815fa17407c176e911f4a8b1d2e501eae2"
+  },
+  "streaming-data": {
+    "source": "~/.claude/plugins/cache/ai-design-components/infrastructure-skills/76551b7b19eb/skills/streaming-data",
+    "status": "library",
+    "note": "MIT; min.isr=1 + in-memory dedup anti-patterns, deprecated Flink API; see neon-streaming",
+    "files": 16,
+    "sha256": "321a13d1294773d3bc8e8140a5728a3fc4667b6d6b50e3c0387deebe5acdeca9"
   },
   "stride-analysis-patterns": {
     "source": "~/.claude/skills/stride-analysis-patterns",
@@ -355,6 +411,27 @@
     "note": "",
     "files": 2,
     "sha256": "1b7c297c9a6b2eff77ffc1eb114183e686e869860f4120e334959cd18ee9697f"
+  },
+  "troubleshooting-dbt-job-errors": {
+    "source": "~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/troubleshooting-dbt-job-errors",
+    "status": "library",
+    "note": "Apache-2.0; dbt Cloud API centric; Iron Rule distilled into neon-dbt",
+    "files": 2,
+    "sha256": "734199f4121bf710a458843de80e305be4477744d58d29327acdd46670db8048"
+  },
+  "using-dbt-for-analytics-engineering": {
+    "source": "~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/using-dbt-for-analytics-engineering",
+    "status": "on_demand",
+    "note": "Apache-2.0; skip dbt Cloud/MCP/hub sections",
+    "files": 9,
+    "sha256": "2209ac6a262ec9a76cbbc4e9130f681828507d86abe1859849ea386e30a99bd1"
+  },
+  "using-dbt-state": {
+    "source": "~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/using-dbt-state",
+    "status": "rejected",
+    "note": "paid SaaS, sends SQL to dbt Labs",
+    "files": 1,
+    "sha256": "79b3f2d540ba7fdc54998f30cde8427755e0c4a46fce3b56cb5a895ab8c5fac0"
   },
   "validating-ai-ethics-and-fairness": {
     "source": "~/.claude/plugins/cache/claude-code-plugins-plus/ai-ethics-validator/1.24.0/skills/validating-ai-ethics-and-fairness",

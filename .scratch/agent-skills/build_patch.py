@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE.parents[1]
 # The catalog lives with the library it describes (neon-skills/), always taken from the real repo.
 sys.path.insert(0, str(HERE.parents[1] / "neon-skills"))
-from skills_catalog import AGENT_TASK_SKILLS, agent_skills  # noqa: E402
+from skills_catalog import AGENT_TASK_SKILLS, ON_DEMAND, agent_skills  # noqa: E402
 MARK = "\n## Skills per task (vendored in this repo under `.claude/skills/`)\n"
 OVERRIDE = (
     "\nSkills are reference material only. This constitution, the hooks, and your phase contract override them: never "
@@ -34,6 +34,11 @@ def render(agent: str, old: str) -> str:
     body = body.split(MARK, 1)[0].rstrip("\n") + "\n"
     rows = "".join(f"- {task}: " + ", ".join(f"`{s}`" for s in skills) + "\n"
                    for task, skills in AGENT_TASK_SKILLS[agent].items())
+    od = {t: ss for t, ss in ON_DEMAND.get(agent, {}).items() if ss}
+    if od:
+        rows += ("\nOn-demand skills (not preloaded): when a task needs one, Read its file first.\n"
+                 + "".join(f"- {task}: " + ", ".join(f"`.claude/skills/{s}/SKILL.md`" for s in ss) + "\n"
+                           for task, ss in od.items()))
     return fm.rstrip("\n") + "\n---\n" + body + MARK + rows + OVERRIDE
 
 

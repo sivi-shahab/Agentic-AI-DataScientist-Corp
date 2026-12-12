@@ -5,7 +5,11 @@
 
 **Sumber kebenaran:** `neon-skills/skills_catalog.py`. Struktur folder dijelaskan di `neon-skills/README.md`.
 
-**Status:** pustaka `neon-skills/` sudah terisi (5 skill in-house dan 47 skill upstream). Pemasangan ke `.claude/skills` dan ke agent **belum diterapkan**; tunggu `bash .scratch/agent-skills/apply.sh` dijalankan.
+**Daftar terbaru untuk direview (per agent dan tugas, termasuk tingkat on-demand):** `neon-skills/REVIEW.md`. Isinya 45 skill terpasang: 34 di-preload dan 11 on-demand. Ada 15 skill in-house. Tabel di bagian 1 di bawah adalah snapshot awal.
+
+**Tingkat on-demand:** skill dipasang dan dikunci di `.claude/skills`, tetapi tidak di-preload ke konteks agent. File agent hanya mencantumkan path-nya, dan agent membacanya dengan Read saat tugas membutuhkan. Skill ini didaftarkan di `ON_DEMAND` dalam `skills_catalog.py`, dengan status upstream `on_demand`.
+
+**Status:** pustaka `neon-skills/` sudah terisi. Pemasangan ke `.claude/skills` dan ke agent **belum diterapkan**; tunggu `bash .scratch/agent-skills/apply.sh` dijalankan.
 
 ---
 

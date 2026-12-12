@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from skills_catalog import LIB, UPSTREAM, install_mode, library_path, preload_set  # noqa: E402
+from skills_catalog import INSTALLABLE, LIB, UPSTREAM, install_mode, library_path, preload_set  # noqa: E402
 
 SKIP = {"__pycache__", ".git", ".DS_Store"}
 
@@ -87,8 +87,8 @@ def lock() -> int:
         if not (src / "SKILL.md").is_file():
             problems.append(f"{s}: not in neon-skills/ (run fetch, or write it under inhouse/)")
             continue
-        if s in UPSTREAM and UPSTREAM[s][1] != "preload":
-            problems.append(f"{s}: status is {UPSTREAM[s][1]!r}, not 'preload'")
+        if s in UPSTREAM and UPSTREAM[s][1] not in INSTALLABLE:
+            problems.append(f"{s}: status is {UPSTREAM[s][1]!r}, not installable ({sorted(INSTALLABLE)})")
             continue
         fs = files_of(src, mode)
         out[s] = {"library": str(src.relative_to(LIB.parent)), "mode": mode, "files": len(fs), "sha256": tree_sha(src, fs)}

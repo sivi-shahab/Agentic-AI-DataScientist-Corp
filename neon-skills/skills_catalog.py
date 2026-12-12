@@ -60,11 +60,32 @@ AGENT_TASK_SKILLS: dict[str, dict[str, list[str]]] = {
     },
 }
 
+# On-demand tier: installed + locked in .claude/skills/ but NOT preloaded (keeps agent context small).
+# The agent reads `.claude/skills/<name>/SKILL.md` with Read only when the task needs it.
+ON_DEMAND: dict[str, dict[str, list[str]]] = {
+    "data-scientist": {
+        "Data warehouse (dbt Core)": ["neon-dbt", "using-dbt-for-analytics-engineering", "running-dbt-commands",
+                                     "adding-dbt-unit-test"],
+        "Local analytics on masked extracts (DuckDB)": ["neon-duckdb"],
+        "Data catalog + lineage (DataHub, OpenLineage)": ["neon-data-catalog"],
+        "Dataset / pipeline versioning (DVC)": ["neon-dvc"],
+    },
+    "ml-engineer": {
+        "Ingestion (dlt)": ["neon-dlt"],
+        "Batch processing (Spark)": ["spark-optimization"],
+        "Streaming features (Kafka, Flink)": ["neon-streaming"],
+        "AutoML challengers (AutoGluon)": ["neon-autogluon"],
+        "Pipeline versioning (DVC)": ["neon-dvc"],
+    },
+}
+
 # Skills already living in the repo's .claude/skills/ (not managed here).
 REPO_NATIVE = {"architect-review", "neon-run"}
 
-# upstream skill -> (source dir on this dev box, status, note). status: preload | deferred | rejected | library
-_P, _D, _R, _L = "preload", "deferred", "rejected", "library"
+# upstream skill -> (source dir on this dev box, status, note).
+# status: preload | on_demand | deferred | rejected | library   (only preload/on_demand can be installed)
+_P, _O, _D, _R, _L = "preload", "on_demand", "deferred", "rejected", "library"
+INSTALLABLE = {_P, _O}
 UPSTREAM: dict[str, tuple[Path, str, str]] = {
     # ~/.claude/skills (community, mostly no license stated)
     "architecture-decision-records": (_USER / "architecture-decision-records", _P, "skip the brew adr-tools block"),
@@ -109,6 +130,25 @@ UPSTREAM: dict[str, tuple[Path, str, str]] = {
                          "MIT; React/web oriented; npm installs"),
     "creating-data-visualizations": (
         _CCPP / "data-visualization-creator/1.21.0/skills/creating-data-visualizations", _R, "stub, Bash(cmd:*)"),
+    # dbt Labs official skills (dbt-agent-marketplace/dbt 1.4.1, Apache-2.0)
+    **{s: (_PLUG / "dbt-agent-marketplace/dbt/1.4.1/skills" / s, _O, "Apache-2.0; skip dbt Cloud/MCP/hub sections")
+       for s in ["using-dbt-for-analytics-engineering", "running-dbt-commands", "adding-dbt-unit-test"]},
+    "troubleshooting-dbt-job-errors": (_PLUG / "dbt-agent-marketplace/dbt/1.4.1/skills/troubleshooting-dbt-job-errors",
+                                       _L, "Apache-2.0; dbt Cloud API centric; Iron Rule distilled into neon-dbt"),
+    "using-dbt-state": (_PLUG / "dbt-agent-marketplace/dbt/1.4.1/skills/using-dbt-state", _R,
+                        "paid SaaS, sends SQL to dbt Labs"),
+    "dbt-transformation-patterns": (_USER / "dbt-transformation-patterns", _L,
+                                    "carries raw email to marts, deprecated tests:; distilled into neon-dbt"),
+    "spark-optimization": (_USER / "spark-optimization", _O, "replace s3:// with internal paths"),
+    "spark-engineer": (_PLUG / "fullstack-dev-skills/fullstack-dev-skills/0.4.20/skills/spark-engineer", _L,
+                       "MIT; L121 partition advice wrong (use 128-256 MB / 2-4 tasks per core)"),
+    "streaming-data": (_PLUG / "ai-design-components/infrastructure-skills/76551b7b19eb/skills/streaming-data", _L,
+                       "MIT; min.isr=1 + in-memory dedup anti-patterns, deprecated Flink API; see neon-streaming"),
+    "ingesting-data": (_PLUG / "ai-design-components/infrastructure-skills/76551b7b19eb/skills/ingesting-data", _L,
+                       "MIT; AWS/SaaS centric, plaintext DB password example; see neon-dlt"),
+    "building-automl-pipelines": (_CCPP / "automl-pipeline-builder/1.25.0/skills/building-automl-pipelines", _R,
+                                  "no AutoGluon, reads raw rows, pickle export; see neon-autogluon"),
+    # using-duckdb (power-bi-agentic-development/etl) is GPL-3.0 + Fabric-only: NOT vendored; see neon-duckdb.
     # Power BI skills (power-bi-agentic-development 26.40.6) are GPL-3.0 and Service/Fabric-centric: NOT vendored.
     # Their guidance is rewritten in our own words in inhouse/neon-powerbi.
     "implementing-mlops": (_PLUG / "ai-design-components/devops-skills/76551b7b19eb/skills/implementing-mlops", _R, "auto retrain/rollback, pickle, SaaS; see neon-mlops"),
@@ -141,5 +181,12 @@ def agent_skills(agent: str) -> list[str]:
     return list(dict.fromkeys(s for skills in AGENT_TASK_SKILLS[agent].values() for s in skills))
 
 
+def on_demand_skills(agent: str) -> list[str]:
+    return list(dict.fromkeys(s for skills in ON_DEMAND.get(agent, {}).values() for s in skills))
+
+
 def preload_set() -> list[str]:
-    return sorted({s for a in AGENT_TASK_SKILLS for s in agent_skills(a)} - REPO_NATIVE)
+    """Every skill installed into .claude/skills/: preloaded + on-demand."""
+    wanted = {s for a in AGENT_TASK_SKILLS for s in agent_skills(a)}
+    wanted |= {s for a in ON_DEMAND for s in on_demand_skills(a)}
+    return sorted(wanted - REPO_NATIVE)

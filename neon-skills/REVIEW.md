@@ -21,7 +21,7 @@
 
 ---
 
-## A. Skill yang dibutuhkan per agent dan tugas (30 skill)
+## A. Skill preload per agent dan tugas (34 skill; ditambah 11 skill on-demand di A2, total 45 terpasang)
 
 ### 1. `faang-principal-architect`: ±805 baris konteks
 | ✓ | Tugas | Skill | Sumber | Baris | Install | Catatan review | Prioritas | Keputusan |
@@ -33,7 +33,7 @@
 | [ ] | AI Security | `threat-mitigation-mapping` | komunitas | 82 | SKILL.md | Bersih | P3 | |
 | [ ] | AI Security | `attack-tree-construction` | komunitas | 74 | folder | Bersih. Contohnya account takeover, jadi attack tree khusus AI/ML belum ada | P3 | |
 
-### 2. `data-scientist`: ±617 baris
+### 2. `data-scientist`: ±858 baris (setelah tambahan BI dan storytelling)
 | ✓ | Tugas | Skill | Sumber | Baris | Install | Catatan review | Prioritas | Keputusan |
 |---|---|---|---|---|---|---|---|---|
 | [ ] | `PROBLEM_FRAMING` + `DATA_PROFILING` | **`neon-pii-uupdp`** | in-house | 47 | folder | Cek aturan masking per kolom, HMAC key di vault, dan pasal UU PDP 4(2). **Perlu review DPO** | **P1** | |
@@ -41,6 +41,10 @@
 | [ ] | Lineage | `data-lineage-tracking` | plugin privacy, Apache-2.0 | 145 | folder | Bersih; framing GDPR | P3 | |
 | [ ] | `EDA` + `SCIENTIFIC_RESEARCH` | `statistical-analysis` | komunitas | 245 | SKILL.md | Bersih | P3 | |
 | [ ] | `LEAKAGE_GUARD` + `FEATURE_LEAKAGE_RECHECK` | **`neon-leakage-oot`** | in-house | 42 | folder | Cek jendela split, aturan isolasi `cif_hash`, daftar jebakan SLIK/restrukturisasi | **P1** | |
+| [ ] | Insight | **`neon-insight`** | in-house | ±45 | folder | Format kartu insight, supresi sel < 20 nasabah, cek Simpson dan selection bias | **P1** | |
+| [ ] | Visualisasi + storytelling | **`neon-viz-storytelling`** | in-house | ±60 | folder | Chart standar model-risk (ROC/KS, kalibrasi, vintage, PSI, AIR); SCQA per audiens (Komite Risiko, MRM, bisnis) | **P1** | |
+| [ ] | Storytelling | `data-storytelling` | komunitas | 71 | SKILL.md | Contoh-contohnya SaaS (churn, MRR); strukturnya bagus | P3 | |
+| [ ] | Dashboard Power BI | **`neon-powerbi`** | in-house | ±85 | folder | On-prem PBIP + Report Server, star schema, DAX credit risk (default rate, NPL, PSI), RLS fail-closed. **Ditulis ulang dengan kata-kata sendiri, karena skill Power BI komunitas berlisensi GPL-3.0 dan berbasis Service/Fabric (tidak di-vendor)** | **P1** | |
 
 ### 3. `ml-engineer`: ±1.231 baris (paling besar)
 | ✓ | Tugas | Skill | Sumber | Baris | Install | Catatan review | Prioritas | Keputusan |
@@ -82,6 +86,30 @@
 
 ---
 
+## A2. Skill on-demand (terpasang dan terkunci, TIDAK di-preload; agent membacanya saat tugas membutuhkan)
+
+Skill on-demand tidak menambah konteks agent. Daftarnya ditulis di file agent dalam bentuk path `.claude/skills/<nama>/SKILL.md`. Tidak satu pun tool di bawah ini terpasang di venv factory; semuanya harus diminta lewat mirror internal.
+
+| ✓ | Agent | Tugas | Skill | Sumber | Catatan review | Prioritas | Keputusan |
+|---|---|---|---|---|---|---|---|
+| [ ] | data-scientist | Data warehouse | **`neon-dbt`** | in-house | dbt Core saja (tanpa Cloud/MCP/hub); lapisan stg→int→mart; PII berhenti di staging; contract pada mart dan `feat_*`; tier test | **P1** | |
+| [ ] | data-scientist | Data warehouse | `using-dbt-for-analytics-engineering`, `running-dbt-commands`, `adding-dbt-unit-test` | dbt Labs resmi, Apache-2.0 | Bagian dbt Cloud/MCP/hub harus diabaikan; isinya berkualitas tinggi (4–5/5) | P2 | |
+| [ ] | data-scientist | Analitik lokal | **`neon-duckdb`** | in-house | `autoinstall/autoload` extension mati, `enable_external_access=false`, hanya Parquet masked. Pengganti `using-duckdb` (GPL, Fabric-only) | **P1** | |
+| [ ] | data-scientist | Data catalog + lineage | **`neon-data-catalog`** | in-house | DataHub on-prem (telemetri mati, profiling nilai mati); tag klasifikasi UU PDP; rantai lineage source→view→fitur→run→model→service | **P1** | |
+| [ ] | data-scientist, ml-engineer | Versioning data/pipeline | **`neon-dvc`** | in-house | `core.analytics false`; remote MinIO internal; remote data evaluasi terpisah dengan ACL sendiri; hash `dvc.lock` jadi bukti audit | **P1** | |
+| [ ] | ml-engineer | Ingestion | **`neon-dlt`** | in-house | `dlthub_telemetry=false`; merge incremental; schema contract dibekukan (kolom baru = load gagal) | **P1** | |
+| [ ] | ml-engineer | Spark | `spark-optimization` | komunitas | AQE, partisi 128–256 MB, skew/salting. Path `s3://` diganti ke internal | P2 | |
+| [ ] | ml-engineer | Kafka/Flink | **`neon-streaming`** | in-house | EOS, min ISR 2, sink idempotent durable, Schema Registry BACKWARD, API `KafkaSource`/`KafkaSink`. Mengoreksi anti-pattern di `streaming-data` | **P1** | |
+| [ ] | ml-engineer | AutoML | **`neon-autogluon`** | in-house | Hanya sebagai challenger; tanpa bagging acak lintas waktu; **predictor AutoGluon tidak boleh dikirim (pickle)**; model pemenang di-fit ulang lalu diekspor native/ONNX | **P1** | |
+
+**Disimpan sebagai library saja:** `troubleshooting-dbt-job-errors`, `dbt-transformation-patterns` (membawa email mentah sampai ke mart), `spark-engineer` (saran partisi salah), `streaming-data`, `ingesting-data`, `kpi-dashboard-design`, `visualizing-data`.
+
+**Ditolak:** `using-dbt-state` (SaaS berbayar), `building-automl-pipelines`, `academic-plotting` (Gemini API), `creating-data-visualizations`, `dashboard-builder`.
+
+**Tidak di-vendor (GPL-3.0):** 8 skill Power BI dan `using-duckdb`. Isinya sudah diringkas ulang di `neon-powerbi` dan `neon-duckdb`.
+
+---
+
 ## B. Skill yang dibutuhkan tetapi BELUM ADA (usulan ditulis in-house)
 
 | Agent | Tugas | Kebutuhan | Kenapa belum ada | Keputusan |
@@ -105,4 +133,6 @@
 4. **Lisensi:** banyak skill komunitas tidak mencantumkan lisensi. Apakah tetap boleh dipakai internal, atau ditulis ulang in-house?
 5. **Konteks `ml-engineer`** sekitar 1.231 baris. Apakah `k8s-security-policies` (347 baris) dan `python-testing-patterns` (278 baris) perlu di-preload, atau cukup disimpan di pustaka?
 6. **Paket GenAI MLflow:** dilokalkan sekarang, atau ditunda sampai ada use case GenAI/RAG?
-7. **Isi `vendor/`:** apakah 12 skill yang ditolak tetap disimpan di repo sebagai referensi, atau dihapus?
+7. **Isi `vendor/`:** apakah skill yang ditolak (sekarang 17) tetap disimpan di repo sebagai referensi, atau dihapus?
+8. **Kepemilikan tool data engineering:** apakah dbt, DuckDB, catalog, dan DVC tetap dipegang `data-scientist` dan dlt/Spark/Kafka/Flink dipegang `ml-engineer`? Atau ownership dbt dan catalog sebaiknya dipindah ke tim data platform manusia?
+9. **Paket mirror:** tool mana yang disetujui masuk mirror internal? Saat ini dbt-core, duckdb, dvc, dlt, pyspark, confluent-kafka, apache-flink, autogluon, dan datahub CLI belum ada di venv. AutoGluon membawa dependensi besar.

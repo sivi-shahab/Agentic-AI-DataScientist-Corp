@@ -1,4 +1,10 @@
 {
+  "adding-dbt-unit-test": {
+    "library": "neon-skills/vendor/adding-dbt-unit-test",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "07473ae02ea3e65ab6df4c60790af68c2b56cb033ff451cb8e743fcbaf621f82"
+  },
   "ai-model-privacy-audit": {
     "library": "neon-skills/vendor/ai-model-privacy-audit",
     "mode": "skill_md",
@@ -83,11 +89,47 @@
     "files": 1,
     "sha256": "2ee702954ca6c0264ca374fa6c1af981b7529267a2da473bfcdecdbb2f9bd969"
   },
+  "neon-autogluon": {
+    "library": "neon-skills/inhouse/neon-autogluon",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "bedcf02bc084a24b15fab995cd07d4445ac725b6990a6610c33ad824a49beab0"
+  },
+  "neon-data-catalog": {
+    "library": "neon-skills/inhouse/neon-data-catalog",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "d66f5b44fdf320bab5d1f83fb284bcf276c37e573a4690db0c9b0a4d0d6389a3"
+  },
+  "neon-dbt": {
+    "library": "neon-skills/inhouse/neon-dbt",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "5bd4377fe41556a6179e4b36104e83761834948eac0ecd3541712737b0369b6f"
+  },
+  "neon-dlt": {
+    "library": "neon-skills/inhouse/neon-dlt",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "ee32900949bf30847ebd565a30b9595eee1c6640348aacb4cd290e1054831f1b"
+  },
   "neon-drift-psi": {
     "library": "neon-skills/inhouse/neon-drift-psi",
     "mode": "dir",
     "files": 1,
     "sha256": "d86793a7df0ea4b0dda80f3fd21dab191e58fca18822808a61562d3878472aee"
+  },
+  "neon-duckdb": {
+    "library": "neon-skills/inhouse/neon-duckdb",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "f8df6411b62a1f52c085b339ffc6e849d73a6e275e832f7978c66796026df957"
+  },
+  "neon-dvc": {
+    "library": "neon-skills/inhouse/neon-dvc",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "8720cd1110666c8c4289e0b6be0c908d0951e65dbc0ac85efd258b515822c7cc"
   },
   "neon-insight": {
     "library": "neon-skills/inhouse/neon-insight",
@@ -124,6 +166,12 @@
     "mode": "dir",
     "files": 1,
     "sha256": "384ddeebe2be4db551c642dcb2ca8804a6f6f100f1eec3077c704e02f7ad7aff"
+  },
+  "neon-streaming": {
+    "library": "neon-skills/inhouse/neon-streaming",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "87cf1bf9b3e3491f3cbe326c6905941a83f7f2040b98eeeb9687e1e641e069ec"
   },
   "neon-viz-storytelling": {
     "library": "neon-skills/inhouse/neon-viz-storytelling",
@@ -167,6 +215,12 @@
     "files": 3,
     "sha256": "bbd428064bd2ee7e972c7aa92d347e17a71dc096c96411fbe3143831daa7d2d0"
   },
+  "running-dbt-commands": {
+    "library": "neon-skills/vendor/running-dbt-commands",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "7915a9aa94196c9d6dd1e7f06279ef7f4bf7236eb86c7224ec9208b341b24de3"
+  },
   "security-review": {
     "library": "neon-skills/vendor/security-review",
     "mode": "skill_md",
@@ -178,6 +232,12 @@
     "mode": "skill_md",
     "files": 1,
     "sha256": "c200f934ab3a66f7705aaed3e3127be77e3f1b09570ec03168ec55880dd539b3"
+  },
+  "spark-optimization": {
+    "library": "neon-skills/vendor/spark-optimization",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "bbafbeb71a0b3d2fef28e7ef2bf01f77d1283c33402b57d1b5be546546de71b0"
   },
   "statistical-analysis": {
     "library": "neon-skills/vendor/statistical-analysis",
@@ -196,6 +256,12 @@
     "mode": "skill_md",
     "files": 1,
     "sha256": "85f6e03da2405d333c96d55927fc55fe181b3ec8099fb3b3996e0a870f8d00da"
+  },
+  "using-dbt-for-analytics-engineering": {
+    "library": "neon-skills/vendor/using-dbt-for-analytics-engineering",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "94a9065d55e10414c1d64bd5624b81265009cdeb833cee0faeaedccbb86c1c34"
   },
   "validating-ai-ethics-and-fairness": {
     "library": "neon-skills/vendor/validating-ai-ethics-and-fairness",

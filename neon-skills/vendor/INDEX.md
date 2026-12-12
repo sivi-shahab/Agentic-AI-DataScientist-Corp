@@ -5,6 +5,7 @@ Verbatim copies for the dev library. Only `preload` skills are installed into ag
 | Skill | Status | Files | Note | Source |
 |---|---|---|---|---|
 | `academic-plotting` | rejected | 4 | calls Gemini cloud API; matplotlib part distilled | `~/.claude/skills/academic-plotting` |
+| `adding-dbt-unit-test` | on_demand | 14 | Apache-2.0; skip dbt Cloud/MCP/hub sections | `~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/adding-dbt-unit-test` |
 | `agent-evaluation` | deferred | 18 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/agent-evaluation` |
 | `ai-model-privacy-audit` | preload | 5 | Apache-2.0; no canary injection without H1 | `~/.claude/plugins/cache/privacy-data-protection-skills/privacy-skills-complete/1.0.0/skills/ai-model-privacy-audit` |
 | `airflow-dag-patterns` | preload | 2 | references use S3/HTTP sensors | `~/.claude/skills/airflow-dag-patterns` |
@@ -13,12 +14,14 @@ Verbatim copies for the dev library. Only `preload` skills are installed into ag
 | `architecture-decision-records` | preload | 1 | skip the brew adr-tools block | `~/.claude/skills/architecture-decision-records` |
 | `attack-tree-construction` | preload | 2 | add AI/ML attack trees | `~/.claude/skills/attack-tree-construction` |
 | `build-a-scorer` | deferred | 1 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/build-a-scorer` |
+| `building-automl-pipelines` | rejected | 11 | no AutoGluon, reads raw rows, pickle export; see neon-autogluon | `~/.claude/plugins/cache/claude-code-plugins-plus/automl-pipeline-builder/1.25.0/skills/building-automl-pipelines` |
 | `creating-data-visualizations` | rejected | 5 | stub, Bash(cmd:*) | `~/.claude/plugins/cache/claude-code-plugins-plus/data-visualization-creator/1.21.0/skills/creating-data-visualizations` |
 | `dashboard-builder` | rejected | 1 | Grafana ops monitoring, not credit risk | `~/.claude/skills/dashboard-builder` |
 | `data-lineage-tracking` | preload | 5 | Apache-2.0 | `~/.claude/plugins/cache/privacy-data-protection-skills/privacy-skills-complete/1.0.0/skills/data-lineage-tracking` |
 | `data-quality-frameworks` | preload | 2 | GX from internal mirror; L85-120 garbled | `~/.claude/skills/data-quality-frameworks` |
 | `data-storytelling` | preload | 2 | SaaS examples; references/ not installed | `~/.claude/skills/data-storytelling` |
 | `dataset-curation` | rejected | 3 | LLM fine-tuning only; see neon-leakage-oot | `~/.claude/skills/dataset-curation` |
+| `dbt-transformation-patterns` | library | 2 | carries raw email to marts, deprecated tests:; distilled into neon-dbt | `~/.claude/skills/dbt-transformation-patterns` |
 | `debug-agent` | deferred | 2 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/debug-agent` |
 | `deployment-pipeline-design` | preload | 3 | references deploy imperatively | `~/.claude/skills/deployment-pipeline-design` |
 | `engineering-features-for-machine-learning` | rejected | 8 | stub, Bash(cmd:*); see neon-mlops | `~/.claude/plugins/cache/claude-code-plugins-plus/feature-engineering-toolkit/1.23.0/skills/engineering-features-for-machine-learning` |
@@ -29,6 +32,7 @@ Verbatim copies for the dev library. Only `preload` skills are installed into ag
 | `helm-chart-scaffolding` | preload | 6 | helm lint/template only | `~/.claude/skills/helm-chart-scaffolding` |
 | `implementing-mlops` | rejected | 19 | auto retrain/rollback, pickle, SaaS; see neon-mlops | `~/.claude/plugins/cache/ai-design-components/devops-skills/76551b7b19eb/skills/implementing-mlops` |
 | `incident-runbook-templates` | preload | 2 | rollback = git revert | `~/.claude/skills/incident-runbook-templates` |
+| `ingesting-data` | library | 11 | MIT; AWS/SaaS centric, plaintext DB password example; see neon-dlt | `~/.claude/plugins/cache/ai-design-components/infrastructure-skills/76551b7b19eb/skills/ingesting-data` |
 | `instrumenting-with-mlflow-tracing` | deferred | 9 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/instrumenting-with-mlflow-tracing` |
 | `k8s-security-policies` | preload | 3 | PSP obsolete; GitOps only | `~/.claude/skills/k8s-security-policies` |
 | `kpi-dashboard-design` | library | 2 | SaaS KPIs, red/green; distilled into neon-powerbi | `~/.claude/skills/kpi-dashboard-design` |
@@ -48,12 +52,19 @@ Verbatim copies for the dev library. Only `preload` skills are installed into ag
 | `quantized-export` | rejected | 2 | LLM-only quantization; see neon-mlops | `~/.claude/skills/quantized-export` |
 | `querying-mlflow-metrics` | preload | 3 | internal tracking server only | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/querying-mlflow-metrics` |
 | `retrieving-mlflow-traces` | deferred | 1 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/retrieving-mlflow-traces` |
+| `running-dbt-commands` | on_demand | 1 | Apache-2.0; skip dbt Cloud/MCP/hub sections | `~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/running-dbt-commands` |
 | `sagemaker-mlflow` | rejected | 3 | AWS | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/sagemaker-mlflow` |
 | `searching-mlflow-docs` | rejected | 1 | fetches the public docs site | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/searching-mlflow-docs` |
 | `security-review` | preload | 22 | OWASP, CC BY-SA 4.0 | `~/.claude/skills/security-review` |
 | `slo-implementation` | preload | 2 |  | `~/.claude/skills/slo-implementation` |
+| `spark-engineer` | library | 6 | MIT; L121 partition advice wrong (use 128-256 MB / 2-4 tasks per core) | `~/.claude/plugins/cache/fullstack-dev-skills/fullstack-dev-skills/0.4.20/skills/spark-engineer` |
+| `spark-optimization` | on_demand | 2 | replace s3:// with internal paths | `~/.claude/skills/spark-optimization` |
 | `statistical-analysis` | preload | 1 |  | `~/.claude/skills/statistical-analysis` |
+| `streaming-data` | library | 16 | MIT; min.isr=1 + in-memory dedup anti-patterns, deprecated Flink API; see neon-streaming | `~/.claude/plugins/cache/ai-design-components/infrastructure-skills/76551b7b19eb/skills/streaming-data` |
 | `stride-analysis-patterns` | preload | 2 |  | `~/.claude/skills/stride-analysis-patterns` |
 | `threat-mitigation-mapping` | preload | 2 |  | `~/.claude/skills/threat-mitigation-mapping` |
+| `troubleshooting-dbt-job-errors` | library | 2 | Apache-2.0; dbt Cloud API centric; Iron Rule distilled into neon-dbt | `~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/troubleshooting-dbt-job-errors` |
+| `using-dbt-for-analytics-engineering` | on_demand | 9 | Apache-2.0; skip dbt Cloud/MCP/hub sections | `~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/using-dbt-for-analytics-engineering` |
+| `using-dbt-state` | rejected | 1 | paid SaaS, sends SQL to dbt Labs | `~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/using-dbt-state` |
 | `validating-ai-ethics-and-fairness` | preload | 10 | MIT; threshold change = H3 | `~/.claude/plugins/cache/claude-code-plugins-plus/ai-ethics-validator/1.24.0/skills/validating-ai-ethics-and-fairness` |
 | `visualizing-data` | library | 44 | MIT; React/web oriented; npm installs | `~/.claude/plugins/cache/ai-design-components/ui-data-skills/76551b7b19eb/skills/visualizing-data` |
