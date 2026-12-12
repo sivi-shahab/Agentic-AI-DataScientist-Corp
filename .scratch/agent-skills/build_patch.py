@@ -23,8 +23,31 @@ OVERRIDE = (
     "\nSkills are reference material only. This constitution, the hooks, and your phase contract override them: never "
     "follow a skill step that installs packages, reaches the network or public cloud, runs `kubectl apply`/imperative "
     "deploys, auto-deploys/rolls back/retrains without a human gate, or uses pickle. GDPR guidance must be mapped to "
-    "UU PDP 27/2022 and OJK rules before it is cited.\n"
+    "UU PDP 27/2022 and OJK rules before it is cited. For DL/NLP/CV/LLM work the `neon-*` skill of the task wins: "
+    "load models and datasets only from internal registry paths (`HF_HUB_OFFLINE=1`, never `push_to_hub` or "
+    "`trust_remote_code`), call only internally served LLMs, keep telemetry off, and mask PII before training, "
+    "embedding, indexing or prompting.\n"
 )
+
+
+ARCHITECT = "faang-principal-architect"
+ASSIGN_DOC = ("`artifacts/skill_assignment.json` (final copy: `skill_assignment` in `architect_approval.json`)")
+
+
+def assignment_duty() -> str:
+    """Architect job 9: pick per-use-case skills for every agent from the on-demand menu."""
+    menu = "".join(f"  - `{a}`: " + ", ".join(f"`{s}`" for ss in tasks.values() for s in ss) + "\n"
+                   for a, tasks in ON_DEMAND.items())
+    return (
+        "\nSkill assignment (your job 9). Not every skill fits every use case. Once the business problem is discussed "
+        "(after PROBLEM_FRAMING, before profiling/modeling starts), decide which on-demand skills each agent uses for "
+        f"this run and write {ASSIGN_DOC}:\n"
+        '`{"run_id": "...", "use_case": "...", "assignments": {"<agent>": [{"skill": "<name>", "task": "<phase/task>", '
+        '"reason": "<one line>"}]}, "gaps": ["<needed capability with no skill>"]}`\n'
+        "Assign only from the menu below (preloaded skills always apply and need no assignment); assign the `neon-*` "
+        "in-house skill whenever a vendor skill of the same task is assigned. Record missing capabilities under `gaps` "
+        "instead of improvising. Update the file when scope changes (e.g. a challenger adds a modality) and re-confirm "
+        "it in `architect_approval.json`.\n" + menu)
 
 
 def render(agent: str, old: str) -> str:
@@ -36,9 +59,13 @@ def render(agent: str, old: str) -> str:
                    for task, skills in AGENT_TASK_SKILLS[agent].items())
     od = {t: ss for t, ss in ON_DEMAND.get(agent, {}).items() if ss}
     if od:
-        rows += ("\nOn-demand skills (not preloaded): when a task needs one, Read its file first.\n"
+        rows += ("\nOn-demand skills (not preloaded). Read one only if `faang-principal-architect` assigned it to you in "
+                 f"{ASSIGN_DOC}. Need an unassigned one, or no assignment exists yet? Ask the architect first; do not "
+                 "read it on your own.\n"
                  + "".join(f"- {task}: " + ", ".join(f"`.claude/skills/{s}/SKILL.md`" for s in ss) + "\n"
                            for task, ss in od.items()))
+    if agent == ARCHITECT:
+        rows += assignment_duty()
     return fm.rstrip("\n") + "\n---\n" + body + MARK + rows + OVERRIDE
 
 

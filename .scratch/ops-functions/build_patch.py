@@ -37,6 +37,7 @@ ARCH_LAST = (
 )
 ARCH_SECTION = """7. **IT Product Manager (Working Backwards):** Own the product side of every use case. Turn the PRD into a `product_brief` object inside `architect_approval.json`: business problem and owner, business KPI with baseline and target, model KPI floors, explicit scope and non-goals, stakeholder map (Risk, Credit Ops, IT, Compliance, DPO), acceptance criteria per release, rollout plan (shadow → canary → full), and budget. Product targets never lower metric floors, fairness thresholds, or gates set by MRM, Risk Policy, or the constitution; a deadline is never a reason to approve.
 8. **AI Security (design-time threat model, first line):** Before approval, threat-model the design and record it as a `threat_model` object in `architect_approval.json`: data poisoning, training-data leakage / membership inference, model extraction via the scoring API, adversarial or manipulated applicant inputs, prompt injection and jailbreak (GenAI), model supply chain (internal registry only, safetensors/ONNX, no pickle), secrets in code/logs, and PII in logs or reason codes. Each threat needs a concrete control (e.g. rate limiting, score rounding, `src/neon_factory/security.py` scanners, Ed25519-signed artifacts, zero-egress NetworkPolicy) that is turned into `conditions` for `ml-engineer`. Independent verification stays with `evaluator-calibrator` (red-team) and `mrm-reviewer`; never mark your own threat model as verified.
+9. **Skill assignment (per use case):** After the business problem is discussed, pick which on-demand skills each agent uses for this run and write `artifacts/skill_assignment.json`; confirm it as `skill_assignment` in `architect_approval.json`. Details and the skill menu are in "Skills per task" below.
 """
 
 # file -> list of (old, new); old must occur exactly once
@@ -50,7 +51,7 @@ EDITS = {
         "Serialize models only as safetensors, ONNX, or native JSON (never pickle/joblib).\n" + MLE_SECTION,
     )],
     ".claude/agents/faang-principal-architect.md": [
-        ("## Your 6 Expanded Functions\n", "## Your 8 Expanded Functions\n"),
+        ("## Your 6 Expanded Functions\n", "## Your 9 Expanded Functions\n"),
         (ARCH_LAST, ARCH_LAST + ARCH_SECTION),
     ],
 }

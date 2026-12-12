@@ -5,9 +5,9 @@
 
 **Sumber kebenaran:** `neon-skills/skills_catalog.py`. Struktur folder dijelaskan di `neon-skills/README.md`.
 
-**Daftar terbaru untuk direview (per agent dan tugas, termasuk tingkat on-demand):** `neon-skills/REVIEW.md`. Isinya 45 skill terpasang: 34 di-preload dan 11 on-demand. Ada 15 skill in-house. Tabel di bagian 1 di bawah adalah snapshot awal.
+**Daftar terbaru untuk direview (per agent dan tugas, termasuk tingkat on-demand):** `neon-skills/REVIEW.md`. Isinya 75 skill terpasang: 34 di-preload dan 41 on-demand (termasuk NLP, CV, DL, dan LLM/RAG). Ada 19 skill in-house. Tabel di bagian 1 di bawah adalah snapshot awal.
 
-**Tingkat on-demand:** skill dipasang dan dikunci di `.claude/skills`, tetapi tidak di-preload ke konteks agent. File agent hanya mencantumkan path-nya, dan agent membacanya dengan Read saat tugas membutuhkan. Skill ini didaftarkan di `ON_DEMAND` dalam `skills_catalog.py`, dengan status upstream `on_demand`.
+**Tingkat on-demand:** skill dipasang dan dikunci di `.claude/skills`, tetapi tidak di-preload ke konteks agent. File agent hanya mencantumkan path-nya, dan agent membacanya dengan Read **hanya jika `faang-principal-architect` meng-assign skill itu untuk use case run tersebut** (`artifacts/skill_assignment.json`, lihat REVIEW.md bagian A4). Skill ini didaftarkan di `ON_DEMAND` dalam `skills_catalog.py`, dengan status upstream `on_demand`.
 
 **Status:** pustaka `neon-skills/` sudah terisi. Pemasangan ke `.claude/skills` dan ke agent **belum diterapkan**; tunggu `bash .scratch/agent-skills/apply.sh` dijalankan.
 
@@ -47,7 +47,7 @@
 
 Skill **tebal** ditulis in-house di `neon-skills/inhouse/`. Skill ini menggantikan kandidat open-source yang ditolak.
 
-## 2. Pustaka upstream (`neon-skills/vendor/`, 47 skill)
+## 2. Pustaka upstream (`neon-skills/vendor/`, 105 skill; status terbaru di `vendor/INDEX.md`)
 
 Semua kandidat disalin verbatim untuk keperluan dev. Statusnya tercatat per skill di `neon-skills/vendor/INDEX.md`:
 
@@ -80,7 +80,7 @@ Lihat fase atau tugas di `docs/agents.md`. Satu tugas sebaiknya dilayani 1–2 s
 
 ### Langkah 2: Cari di pustaka repo dulu
 ```
-cat neon-skills/vendor/INDEX.md          # 47 skill upstream yang sudah ada di repo
+cat neon-skills/vendor/INDEX.md          # 105 skill upstream yang sudah ada di repo
 ls neon-skills/inhouse
 ```
 Kalau belum ada di repo, cari skill yang sudah terpasang di mesin dev. **Jangan mengunduh apa pun.**

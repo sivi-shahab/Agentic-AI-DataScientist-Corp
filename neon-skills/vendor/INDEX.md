@@ -5,16 +5,23 @@ Verbatim copies for the dev library. Only `preload` skills are installed into ag
 | Skill | Status | Files | Note | Source |
 |---|---|---|---|---|
 | `academic-plotting` | rejected | 4 | calls Gemini cloud API; matplotlib part distilled | `~/.claude/skills/academic-plotting` |
+| `adapting-transfer-learning-models` | rejected | 7 | MIT; stub, Bash(cmd:*), no code | `~/.claude/plugins/cache/claude-code-plugins-plus/transfer-learning-adapter/1.22.0/skills/adapting-transfer-learning-models` |
 | `adding-dbt-unit-test` | on_demand | 14 | Apache-2.0; skip dbt Cloud/MCP/hub sections | `~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/adding-dbt-unit-test` |
 | `agent-evaluation` | deferred | 18 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/agent-evaluation` |
 | `ai-model-privacy-audit` | preload | 5 | Apache-2.0; no canary injection without H1 | `~/.claude/plugins/cache/privacy-data-protection-skills/privacy-skills-complete/1.0.0/skills/ai-model-privacy-audit` |
 | `airflow-dag-patterns` | preload | 2 | references use S3/HTTP sensors | `~/.claude/skills/airflow-dag-patterns` |
 | `analyze-mlflow-chat-session` | deferred | 3 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/analyze-mlflow-chat-session` |
 | `analyze-mlflow-trace` | deferred | 2 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/analyze-mlflow-trace` |
+| `analyzing-text-sentiment` | rejected | 6 | MIT; stub, Bash(cmd:*), no code | `~/.claude/plugins/cache/claude-code-plugins-plus/sentiment-analysis-tool/1.22.0/skills/analyzing-text-sentiment` |
+| `analyzing-text-with-nlp` | rejected | 8 | MIT; stub, Bash(cmd:*), no code | `~/.claude/plugins/cache/claude-code-plugins-plus/nlp-text-analyzer/1.22.0/skills/analyzing-text-with-nlp` |
 | `architecture-decision-records` | preload | 1 | skip the brew adr-tools block | `~/.claude/skills/architecture-decision-records` |
 | `attack-tree-construction` | preload | 2 | add AI/ML attack trees | `~/.claude/skills/attack-tree-construction` |
+| `blip-2` | library | 3 | MIT; hub-heavy multi-GB captioning, weak for KTP OCR | `~/.claude/skills/blip-2` |
 | `build-a-scorer` | deferred | 1 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/build-a-scorer` |
 | `building-automl-pipelines` | rejected | 11 | no AutoGluon, reads raw rows, pickle export; see neon-autogluon | `~/.claude/plugins/cache/claude-code-plugins-plus/automl-pipeline-builder/1.25.0/skills/building-automl-pipelines` |
+| `building-neural-networks` | rejected | 4 | MIT; stub, Bash(cmd:*), no code | `~/.claude/plugins/cache/claude-code-plugins-plus/neural-network-builder/1.20.0/skills/building-neural-networks` |
+| `chroma` | library | 2 | MIT; telemetry on by default, default ONNX model downloads, OpenAI; Qdrant/FAISS cover it | `~/.claude/skills/chroma` |
+| `clip` | library | 2 | MIT; clip.load downloads pickled JIT .pt (core API); low KYC value | `~/.claude/skills/clip` |
 | `creating-data-visualizations` | rejected | 5 | stub, Bash(cmd:*) | `~/.claude/plugins/cache/claude-code-plugins-plus/data-visualization-creator/1.21.0/skills/creating-data-visualizations` |
 | `dashboard-builder` | rejected | 1 | Grafana ops monitoring, not credit risk | `~/.claude/skills/dashboard-builder` |
 | `data-lineage-tracking` | preload | 5 | Apache-2.0 | `~/.claude/plugins/cache/privacy-data-protection-skills/privacy-skills-complete/1.0.0/skills/data-lineage-tracking` |
@@ -24,47 +31,81 @@ Verbatim copies for the dev library. Only `preload` skills are installed into ag
 | `dbt-transformation-patterns` | library | 2 | carries raw email to marts, deprecated tests:; distilled into neon-dbt | `~/.claude/skills/dbt-transformation-patterns` |
 | `debug-agent` | deferred | 2 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/debug-agent` |
 | `deployment-pipeline-design` | preload | 3 | references deploy imperatively | `~/.claude/skills/deployment-pipeline-design` |
+| `dspy` | library | 4 | MIT; cloud LM default, outdated APIs, optimizers burn many LM calls | `~/.claude/skills/dspy` |
+| `embedding-strategies` | on_demand | 2 | no license; L25-31/57 push Voyage/OpenAI -> local model | `~/.claude/skills/embedding-strategies` |
 | `engineering-features-for-machine-learning` | rejected | 8 | stub, Bash(cmd:*); see neon-mlops | `~/.claude/plugins/cache/claude-code-plugins-plus/feature-engineering-toolkit/1.23.0/skills/engineering-features-for-machine-learning` |
 | `explaining-machine-learning-models` | rejected | 7 | stub, Bash(cmd:*); see neon-reason-codes | `~/.claude/plugins/cache/claude-code-plugins-plus/model-explainability-tool/1.21.0/skills/explaining-machine-learning-models` |
+| `faiss` | on_demand | 2 | MIT; L173-177 allow_dangerous_deserialization (pickle) forbidden: write_index | `~/.claude/skills/faiss` |
 | `fix-agent-issue` | deferred | 2 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/fix-agent-issue` |
 | `gdpr-data-handling` | preload | 2 | map to UU PDP | `~/.claude/skills/gdpr-data-handling` |
+| `gguf` | on_demand | 3 | MIT; git clone + huggingface-cli -> internal; OpenAI client localhost only | `~/.claude/skills/gguf` |
 | `gitops-workflow` | rejected | 3 | public-URL kubectl apply, curl|bash install, prints admin secret | `~/.claude/skills/gitops-workflow` |
 | `helm-chart-scaffolding` | preload | 6 | helm lint/template only | `~/.claude/skills/helm-chart-scaffolding` |
+| `huggingface-tokenizers` | on_demand | 5 | MIT; hub IDs -> local paths | `~/.claude/skills/huggingface-tokenizers` |
+| `hybrid-search-implementation` | on_demand | 2 | no license; mask NIK before BM25 | `~/.claude/skills/hybrid-search-implementation` |
 | `implementing-mlops` | rejected | 19 | auto retrain/rollback, pickle, SaaS; see neon-mlops | `~/.claude/plugins/cache/ai-design-components/devops-skills/76551b7b19eb/skills/implementing-mlops` |
 | `incident-runbook-templates` | preload | 2 | rollback = git revert | `~/.claude/skills/incident-runbook-templates` |
 | `ingesting-data` | library | 11 | MIT; AWS/SaaS centric, plaintext DB password example; see neon-dlt | `~/.claude/plugins/cache/ai-design-components/infrastructure-skills/76551b7b19eb/skills/ingesting-data` |
+| `instructor` | on_demand | 4 | MIT; ~20 cloud examples: only from_openai(base_url=internal vLLM) | `~/.claude/skills/instructor` |
 | `instrumenting-with-mlflow-tracing` | deferred | 9 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/instrumenting-with-mlflow-tracing` |
 | `k8s-security-policies` | preload | 3 | PSP obsolete; GitOps only | `~/.claude/skills/k8s-security-policies` |
+| `knowledge-distillation` | on_demand | 2 | MIT; L30-38 git clone + wandb, L63/324 hub IDs | `~/.claude/skills/knowledge-distillation` |
 | `kpi-dashboard-design` | library | 2 | SaaS KPIs, red/green; distilled into neon-powerbi | `~/.claude/skills/kpi-dashboard-design` |
+| `llama-cpp` | on_demand | 4 | MIT; brew/git clone/huggingface-cli -> internal mirror; CPU fallback | `~/.claude/skills/llama-cpp` |
+| `llamaguard` | on_demand | 1 | MIT skill, Llama license weights (legal); no huggingface-cli login | `~/.claude/skills/llamaguard` |
+| `llava` | library | 2 | MIT; archived repo clone, Gradio demo.launch could expose KTP/selfie | `~/.claude/skills/llava` |
 | `llm-evaluation` | preload | 2 | local judge/BERTScore weights only | `~/.claude/skills/llm-evaluation` |
+| `lm-evaluation-harness` | on_demand | 5 | MIT; local pretrained= paths + HF_*_OFFLINE; --allow_code_execution sandbox only | `~/.claude/skills/lm-evaluation-harness` |
+| `long-context` | library | 4 | MIT; RoPE/YaRN research, not needed for policy RAG | `~/.claude/skills/long-context` |
+| `lora-qlora-recipes` | on_demand | 3 | no license; L25/164 point to skills we do not have | `~/.claude/skills/lora-qlora-recipes` |
 | `ml-pipeline-workflow` | rejected | 1 | auto deploy/rollback/retrain bypasses H2/H3 | `~/.claude/skills/ml-pipeline-workflow` |
 | `mlflow` | library | 4 | Orchestra Research, MIT; not reviewed; 704 lines | `~/.claude/skills/mlflow` |
 | `mlflow-agent` | rejected | 1 | router only | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/mlflow-agent` |
 | `mlflow-onboarding` | preload | 1 | autolog(log_models=False); drop Databricks/doc URLs | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/mlflow-onboarding` |
+| `model-pruning` | on_demand | 2 | MIT; L30-40 git clone wanda/sparsegpt -> internal mirror | `~/.claude/skills/model-pruning` |
+| `nemo-guardrails` | library | 1 | MIT; engine openai/gpt-4, dangling refs, Presidio lacks NIK/NPWP | `~/.claude/skills/nemo-guardrails` |
 | `on-call-handoff-patterns` | preload | 2 | replace SaaS channels | `~/.claude/skills/on-call-handoff-patterns` |
+| `optimizing-deep-learning-models` | rejected | 6 | MIT; stub, Bash(cmd:*), no code | `~/.claude/plugins/cache/claude-code-plugins-plus/deep-learning-optimizer/1.23.0/skills/optimizing-deep-learning-models` |
+| `outlines` | on_demand | 4 | MIT; L222-224 models.openai forbidden; hub IDs -> local | `~/.claude/skills/outlines` |
+| `peft` | on_demand | 3 | MIT; L220 push_to_hub: forbidden, keep save_pretrained | `~/.claude/skills/peft` |
 | `pii-detection-pipeline` | rejected | 5 | raw matches kept, unsalted hash, US-only, Macie; see neon-pii-uupdp | `~/.claude/plugins/cache/privacy-data-protection-skills/privacy-skills-complete/1.0.0/skills/pii-detection-pipeline` |
 | `postmortem-writing` | preload | 2 | template 1 missing | `~/.claude/skills/postmortem-writing` |
+| `processing-computer-vision-tasks` | rejected | 5 | MIT; stub, Bash(cmd:*), no code | `~/.claude/plugins/cache/claude-code-plugins-plus/computer-vision-processor/1.21.0/skills/processing-computer-vision-tasks` |
 | `product-capability` | preload | 1 | ECC hand-off skills may be absent | `~/.claude/skills/product-capability` |
 | `product-lens` | deferred | 1 | startup framing; mode 3 implies installs | `~/.claude/skills/product-lens` |
 | `production-audit` | preload | 1 | web-app oriented | `~/.claude/skills/production-audit` |
 | `prometheus-configuration` | rejected | 2 | infra metrics only; see neon-drift-psi | `~/.claude/skills/prometheus-configuration` |
+| `prompt-engineering-patterns` | on_demand | 10 | no license; ChatAnthropic quickstart -> internal endpoint | `~/.claude/skills/prompt-engineering-patterns` |
+| `prompt-guard` | on_demand | 1 | MIT skill, Llama license weights (legal); 512-token truncation | `~/.claude/skills/prompt-guard` |
 | `python-testing-patterns` | preload | 3 | plugins from internal mirror | `~/.claude/skills/python-testing-patterns` |
+| `pytorch-lightning` | on_demand | 4 | MIT; L186 .ckpt is pickle: internal only, ship safetensors/ONNX | `~/.claude/skills/pytorch-lightning` |
+| `pytorch-patterns` | on_demand | 1 | no license; L292/394 .pt state_dict -> safetensors | `~/.claude/skills/pytorch-patterns` |
+| `qdrant` | on_demand | 3 | MIT; L416 Qdrant Cloud forbidden; set QDRANT__TELEMETRY_DISABLED=true | `~/.claude/skills/qdrant` |
 | `quantized-export` | rejected | 2 | LLM-only quantization; see neon-mlops | `~/.claude/skills/quantized-export` |
 | `querying-mlflow-metrics` | preload | 3 | internal tracking server only | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/querying-mlflow-metrics` |
+| `rag-implementation` | on_demand | 2 | no license; L66-90 cloud quickstart -> local LLM/bge/Qdrant | `~/.claude/skills/rag-implementation` |
 | `retrieving-mlflow-traces` | deferred | 1 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/retrieving-mlflow-traces` |
 | `running-dbt-commands` | on_demand | 1 | Apache-2.0; skip dbt Cloud/MCP/hub sections | `~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/running-dbt-commands` |
 | `sagemaker-mlflow` | rejected | 3 | AWS | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/sagemaker-mlflow` |
 | `searching-mlflow-docs` | rejected | 1 | fetches the public docs site | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/searching-mlflow-docs` |
 | `security-review` | preload | 22 | OWASP, CC BY-SA 4.0 | `~/.claude/skills/security-review` |
+| `segment-anything` | on_demand | 3 | MIT; L58-74 wget pickle .pth: use HF SamModel local/ONNX | `~/.claude/skills/segment-anything` |
+| `sentence-transformers` | on_demand | 2 | MIT; hub names -> local; OpenAI only a comparison | `~/.claude/skills/sentence-transformers` |
 | `slo-implementation` | preload | 2 |  | `~/.claude/skills/slo-implementation` |
 | `spark-engineer` | library | 6 | MIT; L121 partition advice wrong (use 128-256 MB / 2-4 tasks per core) | `~/.claude/plugins/cache/fullstack-dev-skills/fullstack-dev-skills/0.4.20/skills/spark-engineer` |
 | `spark-optimization` | on_demand | 2 | replace s3:// with internal paths | `~/.claude/skills/spark-optimization` |
+| `speculative-decoding` | library | 3 | MIT; research repos, refs torch.load w/o weights_only | `~/.claude/skills/speculative-decoding` |
 | `statistical-analysis` | preload | 1 |  | `~/.claude/skills/statistical-analysis` |
 | `streaming-data` | library | 16 | MIT; min.isr=1 + in-memory dedup anti-patterns, deprecated Flink API; see neon-streaming | `~/.claude/plugins/cache/ai-design-components/infrastructure-skills/76551b7b19eb/skills/streaming-data` |
 | `stride-analysis-patterns` | preload | 2 |  | `~/.claude/skills/stride-analysis-patterns` |
 | `threat-mitigation-mapping` | preload | 2 |  | `~/.claude/skills/threat-mitigation-mapping` |
+| `trl-fine-tuning` | on_demand | 5 | MIT; load_dataset hub -> local json; report_to='none' | `~/.claude/skills/trl-fine-tuning` |
 | `troubleshooting-dbt-job-errors` | library | 2 | Apache-2.0; dbt Cloud API centric; Iron Rule distilled into neon-dbt | `~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/troubleshooting-dbt-job-errors` |
+| `unsloth` | rejected | 5 | stub; refs = scraped docs with push_to_hub + wandb | `~/.claude/skills/unsloth` |
 | `using-dbt-for-analytics-engineering` | on_demand | 9 | Apache-2.0; skip dbt Cloud/MCP/hub sections | `~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/using-dbt-for-analytics-engineering` |
 | `using-dbt-state` | rejected | 1 | paid SaaS, sends SQL to dbt Labs | `~/.claude/plugins/cache/dbt-agent-marketplace/dbt/1.4.1/skills/using-dbt-state` |
 | `validating-ai-ethics-and-fairness` | preload | 10 | MIT; threshold change = H3 | `~/.claude/plugins/cache/claude-code-plugins-plus/ai-ethics-validator/1.24.0/skills/validating-ai-ethics-and-fairness` |
+| `vision-sft` | on_demand | 2 | no license; conceptual VLM LoRA; local base model | `~/.claude/skills/vision-sft` |
 | `visualizing-data` | library | 44 | MIT; React/web oriented; npm installs | `~/.claude/plugins/cache/ai-design-components/ui-data-skills/76551b7b19eb/skills/visualizing-data` |
+| `vllm` | on_demand | 5 | MIT; L312-314 suggests trust-remote-code: forbidden; docker :latest -> internal image | `~/.claude/skills/vllm` |
+| `whisper` | on_demand | 2 | MIT; L56/76 OpenAI CDN pickle -> faster-whisper local; L62/66 print raw transcripts; L245 OpenAI | `~/.claude/skills/whisper` |

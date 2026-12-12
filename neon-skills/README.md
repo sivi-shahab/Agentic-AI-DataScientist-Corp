@@ -10,10 +10,10 @@ neon-skills/
 │   ├── neon-leakage-oot/    data-scientist: split OOT, point-in-time, ambang gate dari config.py
 │   ├── neon-reason-codes/   evaluator-calibrator: WoE/TreeSHAP, reason code berbahasa Indonesia, uji aditivitas/stabilitas
 │   └── neon-drift-psi/      evaluator-calibrator: PSI/CSI, label tertunda, eskalasi tanpa auto-retrain
-├── vendor/                  salinan verbatim 47 skill upstream (pustaka dev); status di vendor/INDEX.md
+├── vendor/                  salinan verbatim 105 skill upstream (pustaka dev); status di vendor/INDEX.md
 │   └── UPSTREAM.lock.json   sumber asal + SHA-256 setiap skill upstream
 ├── skills_catalog.py        SUMBER KEBENARAN: agent → tugas → skill, dan status semua skill upstream
-├── SKILLS.lock.json         SHA-256 dari 30 skill yang di-preload, sesuai bentuk saat di-install
+├── SKILLS.lock.json         SHA-256 dari 75 skill terpasang (preload + on-demand), sesuai bentuk saat di-install
 ├── vendor_skills.py         fetch | lock | install
 └── check_skills.py          memastikan semua skill agent ada di .claude/skills repo ini dan cocok dengan lock
 ```

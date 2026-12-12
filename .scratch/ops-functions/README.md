@@ -15,7 +15,7 @@ Jumlah agent tetap 6 (dipilih user). Tidak ada agent, fase, gate, atau schema ba
 | `.claude/agents/data-scientist.md` | **DataOps & data engineering (hulu):** spesifikasi masked view untuk H1, kontrak data dan kualitas (freshness, volume, null, keunikan, rentang), lineage `source → masked view → SHA-256` |
 | `.claude/agents/ml-engineer.md` | **DevOps & data engineering (hilir):** pipeline fitur berversi untuk offline/online, backfill point-in-time, feature store, CI test, rollback plan (`schemas/rollback_plan.schema.json`), canary/shadow |
 
-| `.claude/agents/faang-principal-architect.md` | Fungsi 7 **IT Product Manager** (`product_brief` di `architect_approval.json`) dan fungsi 8 **AI Security** (`threat_model` di `architect_approval.json`, kontrol → `conditions`). Judul diubah dari "6 Expanded Functions" menjadi "8" |
+| `.claude/agents/faang-principal-architect.md` | Fungsi 7 **IT Product Manager** (`product_brief` di `architect_approval.json`) dan fungsi 8 **AI Security** (`threat_model` di `architect_approval.json`, kontrol → `conditions`). Fungsi 9 **Skill assignment** per use case (`artifacts/skill_assignment.json` → `skill_assignment` di `architect_approval.json`; detail dan menu ada di patch agent-skills). Judul diubah dari "6 Expanded Functions" menjadi "9" |
 
 Data governance **tidak** diberikan ke arsitek karena itu konflik kepentingan. Data governance sudah tersebar ke DPO (H1), `data-scientist`, hook, `security.py`, dan `mrm-reviewer`; lihat `docs/agents.md` § Data governance.
 

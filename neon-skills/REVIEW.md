@@ -21,7 +21,7 @@
 
 ---
 
-## A. Skill preload per agent dan tugas (34 skill; ditambah 11 skill on-demand di A2, total 45 terpasang)
+## A. Skill preload per agent dan tugas (34 skill; ditambah 41 skill on-demand di A2 dan A3, total 75 terpasang)
 
 ### 1. `faang-principal-architect`: ±805 baris konteks
 | ✓ | Tugas | Skill | Sumber | Baris | Install | Catatan review | Prioritas | Keputusan |
@@ -108,6 +108,44 @@ Skill on-demand tidak menambah konteks agent. Daftarnya ditulis di file agent da
 
 **Tidak di-vendor (GPL-3.0):** 8 skill Power BI dan `using-duckdb`. Isinya sudah diringkas ulang di `neon-powerbi` dan `neon-duckdb`.
 
+## A3. NLP, computer vision, deep learning, dan LLM/RAG (on-demand, ditambahkan 2026-12-12)
+
+Semua skill di bagian ini on-demand dan **hanya dibaca jika di-assign architect** (lihat A4). Vetting dilakukan per file. Ada satu aturan bersama untuk semua skill vendor, yang juga ditulis di paragraf OVERRIDE setiap agent: `pip`/`git clone` diarahkan ke mirror internal, ID model di hub diganti path registry internal (`HF_HUB_OFFLINE=1`), tanpa `push_to_hub`/`trust_remote_code`, telemetri mati, PII di-mask sebelum training/embedding/prompt. Jika ada skill vendor dan skill `neon-*` untuk tugas yang sama, skill `neon-*` yang berlaku.
+
+| ✓ | Agent | Tugas | Skill | Sumber | Catatan review | Prioritas | Keputusan |
+|---|---|---|---|---|---|---|---|
+| [ ] | ml-engineer | DL training + DLOps | **`neon-dl-training`** | in-house | Bobot dari registry internal; safetensors/ONNX (tanpa `.pt/.bin/.ckpt`); ≥3 seed deterministik; paritas compile ≤1e-4; VRAM ≤0,90; SLA latensi; `dlops_manifest.json` | **P1** | |
+| [ ] | ml-engineer | DL training | `pytorch-patterns`, `pytorch-lightning` | komunitas / MIT | `.pt` state_dict → safetensors; `.ckpt` Lightning hanya internal | P2 | |
+| [ ] | ml-engineer | Kompresi model | `knowledge-distillation`, `model-pruning` | MIT | git clone + wandb + hub ID → mirror internal; untuk biaya serving | P3 | |
+| [ ] | ml-engineer, evaluator | NLP Bahasa Indonesia | **`neon-nlp-id`** | in-house | Scrub PII teks (NIK/NPWP/HP/email/rekening/alamat) dengan placeholder bertipe; normalisasi slang/dialek/code-mixing; baseline TF-IDF+LR dulu; dedup Jaccard 0,85; macro-F1 ≥0,80, ECE, paritas slice dialek ≥0,80 | **P1** | |
+| [ ] | ml-engineer | NLP | `huggingface-tokenizers`, `sentence-transformers` | MIT | Ganti hub ID dengan path lokal; model multilingual cocok untuk keluhan | P2 | |
+| [ ] | ml-engineer | Speech-to-text call center | `whisper` | MIT | `load_model` mengunduh pickle dari CDN OpenAI → pakai faster-whisper lokal; L62/66 mencetak transkrip mentah (PII); L245 OpenAI harus dihapus | P2 | |
+| [ ] | ml-engineer, evaluator | CV e-KYC | **`neon-cv-kyc`** | in-house | Agent tidak pernah membuka KTP/selfie mentah; pHash + split per CIF; OCR CER ≤0,03/WER ≤0,08; PAD APCER ≤0,01/BPCER ≤0,03 (ISO 30107-3); paritas subgroup pencahayaan/perangkat; threshold = H3 | **P1** | |
+| [ ] | ml-engineer | CV | `segment-anything`, `vision-sft` | MIT / tanpa lisensi | SAM: jangan `wget` `.pth` (pickle), pakai HF SamModel lokal atau ONNX; vision-sft konseptual | P3 | |
+| [ ] | ml-engineer | Fine-tuning LLM | `peft`, `lora-qlora-recipes`, `trl-fine-tuning` | MIT / tanpa lisensi | `push_to_hub` dilarang; dataset hub → JSON lokal; `report_to="none"`; lora-recipes merujuk skill yang tidak kita punya | P2 | |
+| [ ] | ml-engineer | Serving LLM on-prem | `vllm`, `llama-cpp`, `gguf` | MIT | vLLM menyarankan `trust-remote-code` (L312-314): dilarang; image docker `:latest` → image internal; llama.cpp untuk fallback CPU | P2 | |
+| [ ] | ml-engineer, evaluator | LLM + RAG | **`neon-llm-rag`** | in-house | Hanya LLM yang di-serve internal; PII di-redact sebelum chunk/embed; chunk per pasal/ayat dengan sitasi; hybrid BM25+dense+rerank; ACL saat retrieval; `sanitize_untrusted_prompt_text`; metrik gate GenAI + suite red-team | **P1** | |
+| [ ] | ml-engineer | RAG | `rag-implementation`, `embedding-strategies`, `hybrid-search-implementation`, `faiss`, `qdrant`, `prompt-engineering-patterns` | komunitas / MIT | Quickstart cloud (Anthropic/Voyage/Pinecone/Cohere) → model lokal; FAISS `allow_dangerous_deserialization` (pickle) dilarang; Qdrant: `QDRANT__TELEMETRY_DISABLED=true`, tanpa Qdrant Cloud | P2 | |
+| [ ] | ml-engineer | Output terstruktur | `outlines`, `instructor` | MIT | Hanya `from_openai(base_url=<vLLM internal>)`; `models.openai(api_key=…)` dilarang | P2 | |
+| [ ] | evaluator-calibrator | Evaluasi + red-team GenAI | `lm-evaluation-harness`, `llamaguard`, `prompt-guard` | MIT (skill); **bobot Llama Community License** | Path `pretrained=` lokal; `--allow_code_execution` hanya di sandbox; tanpa `huggingface-cli login`; Prompt-Guard memotong di 512 token | P2 | |
+
+**Disimpan sebagai library saja:** `clip` (`clip.load` mengunduh `.pt` JIT pickle), `blip-2`, `llava` (Gradio `launch()` bisa mengekspos KTP/selfie), `speculative-decoding`, `long-context`, `dspy` (LM default cloud, API usang), `chroma` (telemetri aktif secara default; Qdrant/FAISS sudah cukup), `nemo-guardrails` (engine openai/gpt-4, Presidio tanpa NIK/NPWP).
+
+**Ditolak:** `unsloth` (stub; referensinya dump dokumentasi berisi `push_to_hub` dan wandb), serta 6 stub plugin `Bash(cmd:*)` tanpa kode: `processing-computer-vision-tasks`, `analyzing-text-with-nlp`, `analyzing-text-sentiment`, `optimizing-deep-learning-models`, `adapting-transfer-learning-models`, `building-neural-networks`.
+
+## A4. Assignment skill per use case oleh architect (fungsi 9 `faang-principal-architect`)
+
+Tidak semua skill dipakai di setiap use case. Alurnya:
+
+1. Business problem didiskusikan (`PROBLEM_FRAMING`).
+2. Architect memilih skill on-demand untuk tiap agent dan menulis `artifacts/skill_assignment.json`: `{run_id, use_case, assignments: {<agent>: [{skill, task, reason}]}, gaps: [...]}`.
+3. Saat `GATE_PRE_IMPL_APPROVAL`, assignment final disalin ke `architect_approval.json` sebagai `skill_assignment`.
+4. Agent lain hanya membaca skill on-demand yang di-assign kepadanya. Jika butuh skill lain, atau assignment belum ada, agent harus bertanya ke architect dulu. Skill preload selalu berlaku.
+
+Contoh: untuk use case credit scoring tabular, architect tidak meng-assign skill NLP/CV/LLM sama sekali. Untuk triase keluhan nasabah, architect meng-assign `neon-nlp-id` (+`sentence-transformers`) ke ml-engineer dan evaluator.
+
+Menu skill dirender otomatis dari `ON_DEMAND` di `skills_catalog.py` ke file architect.
+
 ---
 
 ## B. Skill yang dibutuhkan tetapi BELUM ADA (usulan ditulis in-house)
@@ -136,3 +174,7 @@ Skill on-demand tidak menambah konteks agent. Daftarnya ditulis di file agent da
 7. **Isi `vendor/`:** apakah skill yang ditolak (sekarang 17) tetap disimpan di repo sebagai referensi, atau dihapus?
 8. ~~**Kepemilikan tool data engineering**~~ **DIPUTUSKAN 2026-12-12 (user): tetap di `data-scientist`.** dbt, DuckDB, data catalog/lineage, dan DVC dipegang `data-scientist`; dlt, Spark, Kafka/Flink, dan AutoGluon dipegang `ml-engineer`. Sudah sesuai dengan `skills_catalog.py`, jadi tidak ada perubahan konfigurasi.
 9. **Paket mirror:** tool mana yang disetujui masuk mirror internal? Saat ini dbt-core, duckdb, dvc, dlt, pyspark, confluent-kafka, apache-flink, autogluon, dan datahub CLI belum ada di venv. AutoGluon membawa dependensi besar.
+10. **Celah di `security.py` (control-plane, perlu manusia):** `UNSAFE_MODEL_EXTENSIONS` hanya memblokir `.pkl/.pickle/.dill/.joblib/.marshal`. Format PyTorch `.pt/.pth/.bin/.ckpt` juga berbasis pickle tetapi masih lolos `check_safe_model_artifact`. Apakah ditambahkan? (`neon-dl-training` sudah memperlakukannya sebagai terlarang.)
+11. **Lisensi bobot Llama:** LlamaGuard dan Prompt-Guard memakai Llama Community License. Apakah Legal menyetujui pemakaian internal di bank?
+12. **Schema `skill_assignment`:** saat ini berupa field tambahan tanpa schema, dan tidak dicek gate. Apakah perlu dibuat `schemas/skill_assignment.schema.json` + pemeriksaan (nama skill harus ada di `ON_DEMAND` agent tersebut)?
+13. **Mirror untuk DL/LLM:** torch, transformers, peft, trl, vllm, faster-whisper, sentence-transformers, faiss, qdrant-client, onnxruntime-gpu, plus registry model internal (IndoBERT, LLM generator, embedder, reranker, judge). Mana yang disetujui?
