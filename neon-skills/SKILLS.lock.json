@@ -35,6 +35,12 @@
     "files": 1,
     "sha256": "82a5c074780b695e905034ec0d7e328d9d31f2f56fa0fb08e2c0186a91775c09"
   },
+  "data-storytelling": {
+    "library": "neon-skills/vendor/data-storytelling",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "24cdd538691090573e723a8c408ca7fa8573484f37b6068e4dbded7b8de691e3"
+  },
   "deployment-pipeline-design": {
     "library": "neon-skills/vendor/deployment-pipeline-design",
     "mode": "skill_md",
@@ -83,6 +89,12 @@
     "files": 1,
     "sha256": "d86793a7df0ea4b0dda80f3fd21dab191e58fca18822808a61562d3878472aee"
   },
+  "neon-insight": {
+    "library": "neon-skills/inhouse/neon-insight",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "5902ada9320c3d3fe146481953b9c7441834e00c357658d70390f5ef206860de"
+  },
   "neon-leakage-oot": {
     "library": "neon-skills/inhouse/neon-leakage-oot",
     "mode": "dir",
@@ -101,11 +113,23 @@
     "files": 1,
     "sha256": "4fc07bf7d67d1f59292b1f670d11cf251d41e86bbe5a12d3b5f22d91410c4916"
   },
+  "neon-powerbi": {
+    "library": "neon-skills/inhouse/neon-powerbi",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "0f06fa73f70d0f8af978c948779e756942e99d12b778cecf94ddd0918d7ba32b"
+  },
   "neon-reason-codes": {
     "library": "neon-skills/inhouse/neon-reason-codes",
     "mode": "dir",
     "files": 1,
     "sha256": "384ddeebe2be4db551c642dcb2ca8804a6f6f100f1eec3077c704e02f7ad7aff"
+  },
+  "neon-viz-storytelling": {
+    "library": "neon-skills/inhouse/neon-viz-storytelling",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "e1f1e39ae91ad4a84487a9b6dcc5841062f60402de0b2a80981689f76f3a0a3b"
   },
   "on-call-handoff-patterns": {
     "library": "neon-skills/vendor/on-call-handoff-patterns",

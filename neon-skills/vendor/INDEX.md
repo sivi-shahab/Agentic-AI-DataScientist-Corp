@@ -4,6 +4,7 @@ Verbatim copies for the dev library. Only `preload` skills are installed into ag
 
 | Skill | Status | Files | Note | Source |
 |---|---|---|---|---|
+| `academic-plotting` | rejected | 4 | calls Gemini cloud API; matplotlib part distilled | `~/.claude/skills/academic-plotting` |
 | `agent-evaluation` | deferred | 18 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/agent-evaluation` |
 | `ai-model-privacy-audit` | preload | 5 | Apache-2.0; no canary injection without H1 | `~/.claude/plugins/cache/privacy-data-protection-skills/privacy-skills-complete/1.0.0/skills/ai-model-privacy-audit` |
 | `airflow-dag-patterns` | preload | 2 | references use S3/HTTP sensors | `~/.claude/skills/airflow-dag-patterns` |
@@ -12,8 +13,11 @@ Verbatim copies for the dev library. Only `preload` skills are installed into ag
 | `architecture-decision-records` | preload | 1 | skip the brew adr-tools block | `~/.claude/skills/architecture-decision-records` |
 | `attack-tree-construction` | preload | 2 | add AI/ML attack trees | `~/.claude/skills/attack-tree-construction` |
 | `build-a-scorer` | deferred | 1 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/build-a-scorer` |
+| `creating-data-visualizations` | rejected | 5 | stub, Bash(cmd:*) | `~/.claude/plugins/cache/claude-code-plugins-plus/data-visualization-creator/1.21.0/skills/creating-data-visualizations` |
+| `dashboard-builder` | rejected | 1 | Grafana ops monitoring, not credit risk | `~/.claude/skills/dashboard-builder` |
 | `data-lineage-tracking` | preload | 5 | Apache-2.0 | `~/.claude/plugins/cache/privacy-data-protection-skills/privacy-skills-complete/1.0.0/skills/data-lineage-tracking` |
 | `data-quality-frameworks` | preload | 2 | GX from internal mirror; L85-120 garbled | `~/.claude/skills/data-quality-frameworks` |
+| `data-storytelling` | preload | 2 | SaaS examples; references/ not installed | `~/.claude/skills/data-storytelling` |
 | `dataset-curation` | rejected | 3 | LLM fine-tuning only; see neon-leakage-oot | `~/.claude/skills/dataset-curation` |
 | `debug-agent` | deferred | 2 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/debug-agent` |
 | `deployment-pipeline-design` | preload | 3 | references deploy imperatively | `~/.claude/skills/deployment-pipeline-design` |
@@ -27,6 +31,7 @@ Verbatim copies for the dev library. Only `preload` skills are installed into ag
 | `incident-runbook-templates` | preload | 2 | rollback = git revert | `~/.claude/skills/incident-runbook-templates` |
 | `instrumenting-with-mlflow-tracing` | deferred | 9 | GenAI pack: localise judges/PII/Databricks first | `~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/instrumenting-with-mlflow-tracing` |
 | `k8s-security-policies` | preload | 3 | PSP obsolete; GitOps only | `~/.claude/skills/k8s-security-policies` |
+| `kpi-dashboard-design` | library | 2 | SaaS KPIs, red/green; distilled into neon-powerbi | `~/.claude/skills/kpi-dashboard-design` |
 | `llm-evaluation` | preload | 2 | local judge/BERTScore weights only | `~/.claude/skills/llm-evaluation` |
 | `ml-pipeline-workflow` | rejected | 1 | auto deploy/rollback/retrain bypasses H2/H3 | `~/.claude/skills/ml-pipeline-workflow` |
 | `mlflow` | library | 4 | Orchestra Research, MIT; not reviewed; 704 lines | `~/.claude/skills/mlflow` |
@@ -51,3 +56,4 @@ Verbatim copies for the dev library. Only `preload` skills are installed into ag
 | `stride-analysis-patterns` | preload | 2 |  | `~/.claude/skills/stride-analysis-patterns` |
 | `threat-mitigation-mapping` | preload | 2 |  | `~/.claude/skills/threat-mitigation-mapping` |
 | `validating-ai-ethics-and-fairness` | preload | 10 | MIT; threshold change = H3 | `~/.claude/plugins/cache/claude-code-plugins-plus/ai-ethics-validator/1.24.0/skills/validating-ai-ethics-and-fairness` |
+| `visualizing-data` | library | 44 | MIT; React/web oriented; npm installs | `~/.claude/plugins/cache/ai-design-components/ui-data-skills/76551b7b19eb/skills/visualizing-data` |

@@ -28,6 +28,9 @@ AGENT_TASK_SKILLS: dict[str, dict[str, list[str]]] = {
         "Lineage": ["data-lineage-tracking"],
         "EDA + SCIENTIFIC_RESEARCH": ["statistical-analysis"],
         "LEAKAGE_GUARD + FEATURE_LEAKAGE_RECHECK (OOT splits)": ["neon-leakage-oot"],
+        "Insight (EDA -> decision-grade findings)": ["neon-insight"],
+        "Visualization + storytelling (Risk Committee, MRM, business)": ["neon-viz-storytelling", "data-storytelling"],
+        "Power BI dashboards (portfolio / model insight, on-prem PBIP)": ["neon-powerbi"],
     },
     "ml-engineer": {
         "FEATURE_ENGINEERING + MODELING + INFERENCE_OPTIMIZATION (MLOps)": ["neon-mlops"],
@@ -85,6 +88,10 @@ UPSTREAM: dict[str, tuple[Path, str, str]] = {
     "on-call-handoff-patterns": (_USER / "on-call-handoff-patterns", _P, "replace SaaS channels"),
     "postmortem-writing": (_USER / "postmortem-writing", _P, "template 1 missing"),
     "product-lens": (_USER / "product-lens", _D, "startup framing; mode 3 implies installs"),
+    "data-storytelling": (_USER / "data-storytelling", _P, "SaaS examples; references/ not installed"),
+    "kpi-dashboard-design": (_USER / "kpi-dashboard-design", _L, "SaaS KPIs, red/green; distilled into neon-powerbi"),
+    "dashboard-builder": (_USER / "dashboard-builder", _R, "Grafana ops monitoring, not credit risk"),
+    "academic-plotting": (_USER / "academic-plotting", _R, "calls Gemini cloud API; matplotlib part distilled"),
     "mlflow": (_USER / "mlflow", _L, "Orchestra Research, MIT; not reviewed; 704 lines"),
     "gitops-workflow": (_USER / "gitops-workflow", _R, "public-URL kubectl apply, curl|bash install, prints admin secret"),
     "ml-pipeline-workflow": (_USER / "ml-pipeline-workflow", _R, "auto deploy/rollback/retrain bypasses H2/H3"),
@@ -98,6 +105,12 @@ UPSTREAM: dict[str, tuple[Path, str, str]] = {
     "validating-ai-ethics-and-fairness": (_CCPP / "ai-ethics-validator/1.24.0/skills/validating-ai-ethics-and-fairness", _P, "MIT; threshold change = H3"),
     "explaining-machine-learning-models": (_CCPP / "model-explainability-tool/1.21.0/skills/explaining-machine-learning-models", _R, "stub, Bash(cmd:*); see neon-reason-codes"),
     "engineering-features-for-machine-learning": (_CCPP / "feature-engineering-toolkit/1.23.0/skills/engineering-features-for-machine-learning", _R, "stub, Bash(cmd:*); see neon-mlops"),
+    "visualizing-data": (_PLUG / "ai-design-components/ui-data-skills/76551b7b19eb/skills/visualizing-data", _L,
+                         "MIT; React/web oriented; npm installs"),
+    "creating-data-visualizations": (
+        _CCPP / "data-visualization-creator/1.21.0/skills/creating-data-visualizations", _R, "stub, Bash(cmd:*)"),
+    # Power BI skills (power-bi-agentic-development 26.40.6) are GPL-3.0 and Service/Fabric-centric: NOT vendored.
+    # Their guidance is rewritten in our own words in inhouse/neon-powerbi.
     "implementing-mlops": (_PLUG / "ai-design-components/devops-skills/76551b7b19eb/skills/implementing-mlops", _R, "auto retrain/rollback, pickle, SaaS; see neon-mlops"),
     # official MLflow skills (github.com/mlflow/skills) from the local mlflow-skinny 3.16.1 package
     "mlflow-onboarding": (_MLFLOW / "mlflow-onboarding", _P, "autolog(log_models=False); drop Databricks/doc URLs"),

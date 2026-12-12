@@ -1,4 +1,11 @@
 {
+  "academic-plotting": {
+    "source": "~/.claude/skills/academic-plotting",
+    "status": "rejected",
+    "note": "calls Gemini cloud API; matplotlib part distilled",
+    "files": 4,
+    "sha256": "d357bb8264b5c7708a180cf6e201b2608c6de52fa6dc2013fdfa7fb92a24d745"
+  },
   "agent-evaluation": {
     "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/agent-evaluation",
     "status": "deferred",
@@ -55,6 +62,20 @@
     "files": 1,
     "sha256": "64ab1b2acff26d959f96eec28adb6c3c2decaa47eff685ecf050807c638cebc4"
   },
+  "creating-data-visualizations": {
+    "source": "~/.claude/plugins/cache/claude-code-plugins-plus/data-visualization-creator/1.21.0/skills/creating-data-visualizations",
+    "status": "rejected",
+    "note": "stub, Bash(cmd:*)",
+    "files": 5,
+    "sha256": "8956eb87d7a5e75a05a613d10d0a8e07a77d5e786ebcf0038211d62bad522c5f"
+  },
+  "dashboard-builder": {
+    "source": "~/.claude/skills/dashboard-builder",
+    "status": "rejected",
+    "note": "Grafana ops monitoring, not credit risk",
+    "files": 1,
+    "sha256": "65ebc038433359113d83889e97e2a50c73dc7c6537056065b5c7a599161559bc"
+  },
   "data-lineage-tracking": {
     "source": "~/.claude/plugins/cache/privacy-data-protection-skills/privacy-skills-complete/1.0.0/skills/data-lineage-tracking",
     "status": "preload",
@@ -68,6 +89,13 @@
     "note": "GX from internal mirror; L85-120 garbled",
     "files": 2,
     "sha256": "fc4b7f76e7b6ab6de7b58082adfcdb9e03840baf36ce73052e73f1b8a0853893"
+  },
+  "data-storytelling": {
+    "source": "~/.claude/skills/data-storytelling",
+    "status": "preload",
+    "note": "SaaS examples; references/ not installed",
+    "files": 2,
+    "sha256": "caa790c0bf52d41f01ef24278dab1dc91952c9f43e4a338ad7bca8803e2f52c6"
   },
   "dataset-curation": {
     "source": "~/.claude/skills/dataset-curation",
@@ -159,6 +187,13 @@
     "note": "PSP obsolete; GitOps only",
     "files": 3,
     "sha256": "ff517be40c8fb2d10c29704be90ac8912d681f9ded1471560a4bca535f20cea8"
+  },
+  "kpi-dashboard-design": {
+    "source": "~/.claude/skills/kpi-dashboard-design",
+    "status": "library",
+    "note": "SaaS KPIs, red/green; distilled into neon-powerbi",
+    "files": 2,
+    "sha256": "b4d456f1ac5b039aa8d9ded1aa2eaee94dac9b4195db8cde382216b1a14a8f4c"
   },
   "llm-evaluation": {
     "source": "~/.claude/skills/llm-evaluation",
@@ -327,5 +362,12 @@
     "note": "MIT; threshold change = H3",
     "files": 10,
     "sha256": "ddd38caed91acdd889de1b9c4aefb8ac10908521de8c9ae4388d23aaec42fa65"
+  },
+  "visualizing-data": {
+    "source": "~/.claude/plugins/cache/ai-design-components/ui-data-skills/76551b7b19eb/skills/visualizing-data",
+    "status": "library",
+    "note": "MIT; React/web oriented; npm installs",
+    "files": 44,
+    "sha256": "9904183144aea83c6898e8db58f805e4a1538dfdc8d6d54e4e7f5bd31bbe4539"
   }
 }
