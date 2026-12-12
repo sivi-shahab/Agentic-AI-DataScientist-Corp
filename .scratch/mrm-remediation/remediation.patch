@@ -1,0 +1,388 @@
+diff --git a/src/neon_factory/gates.py b/src/neon_factory/gates.py
+--- a/src/neon_factory/gates.py
++++ b/src/neon_factory/gates.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import hashlib
+ import json
+ from dataclasses import dataclass, field
+ from pathlib import Path
+@@ -269,6 +270,59 @@
+     )
+ 
+ 
++def run_feature_leakage_recheck_gate(art_dir: Path) -> GateVerdict:
++    """Independent leakage re-audit of the FINAL feature_spec.json (MRM MAJOR-1).
++
++    The audit must come from `data-scientist` (not the builder `ml-engineer`) and is bound to the
++    exact feature_spec.json bytes by SHA-256, so any feature change after the audit invalidates it.
++    """
++    # ponytail: skipped when no feature_spec.json exists (dry-run / non-feature runs), same pattern as
++    # the other artifact gates; authorship is a string field until per-role artifact ACLs land (MAJOR-3).
++    spec_path = art_dir / "feature_spec.json"
++    audit_path = art_dir / "feature_leakage_audit.json"
++    if not spec_path.exists():
++        return GateVerdict(gate_name="feature_leakage_recheck", passed=True, metrics={"skipped": "no feature_spec.json"})
++    spec_sha = hashlib.sha256(spec_path.read_bytes()).hexdigest()
++    if not audit_path.exists():
++        return GateVerdict(
++            gate_name="feature_leakage_recheck",
++            passed=False,
++            metrics={"feature_spec_sha256": spec_sha},
++            violations=["feature_leakage_audit.json missing: final feature_spec.json has no independent leakage re-audit"],
++        )
++    try:
++        audit = json.loads(audit_path.read_text(encoding="utf-8"))
++        problem = type(audit).__name__
++    except json.JSONDecodeError as exc:
++        audit, problem = None, str(exc)
++    if not isinstance(audit, dict):
++        return GateVerdict(
++            gate_name="feature_leakage_recheck",
++            passed=False,
++            metrics={"feature_spec_sha256": spec_sha},
++            violations=[f"feature_leakage_audit.json must be a JSON object ({problem})"],
++        )
++
++    violations: list[str] = []
++    if audit.get("auditor_agent") != "data-scientist":
++        violations.append(
++            f"Feature leakage re-audit must be issued by 'data-scientist', got {audit.get('auditor_agent')!r} (no self-audit by the builder)"
++        )
++    if audit.get("feature_spec_sha256") != spec_sha:
++        violations.append("feature_leakage_audit.json feature_spec_sha256 does not match the final feature_spec.json; re-audit required")
++    if audit.get("passed") is not True:
++        violations.append("Feature leakage re-audit did not pass")
++    reported = audit.get("violations") or []
++    if reported:
++        violations.append(f"Feature leakage re-audit reports {len(reported)} unresolved violation(s)")
++    return GateVerdict(
++        gate_name="feature_leakage_recheck",
++        passed=len(violations) == 0,
++        metrics={"feature_spec_sha256": spec_sha},
++        violations=violations,
++    )
++
++
+ def run_evaluation_and_fairness_gate(
+     y_true: np.ndarray,
+     y_prob: np.ndarray,
+diff --git a/src/neon_factory/orchestrator.py b/src/neon_factory/orchestrator.py
+--- a/src/neon_factory/orchestrator.py
++++ b/src/neon_factory/orchestrator.py
+@@ -17,6 +17,7 @@
+ from neon_factory.config import NeonConfig
+ from neon_factory.gates import (
+     run_architect_pre_implementation_gate,
++    run_feature_leakage_recheck_gate,
+     run_research_plan_fmea_and_crisp_gate,
+     validate_artifact_schema,
+ )
+@@ -44,6 +45,7 @@
+     SCIENTIFIC_RESEARCH = "SCIENTIFIC_RESEARCH"
+     GATE_PRE_IMPL_APPROVAL = "GATE_PRE_IMPL_APPROVAL"
+     FEATURE_ENGINEERING = "FEATURE_ENGINEERING"
++    FEATURE_LEAKAGE_RECHECK = "FEATURE_LEAKAGE_RECHECK"
+     MODELING = "MODELING"
+     EVALUATION_HOLDOUT = "EVALUATION_HOLDOUT"
+     EXPLAINABILITY_FAIRNESS = "EXPLAINABILITY_FAIRNESS"
+@@ -65,13 +67,14 @@
+     Phase.SCIENTIFIC_RESEARCH: "data-scientist",
+     Phase.GATE_PRE_IMPL_APPROVAL: "faang-principal-architect",
+     Phase.FEATURE_ENGINEERING: "ml-engineer",
++    Phase.FEATURE_LEAKAGE_RECHECK: "data-scientist",
+     Phase.MODELING: "ml-engineer",
+     Phase.EVALUATION_HOLDOUT: "evaluator-calibrator",
+     Phase.EXPLAINABILITY_FAIRNESS: "evaluator-calibrator",
+     Phase.INFERENCE_OPTIMIZATION: "ml-engineer",
+     Phase.MRM_REVIEW: "mrm-reviewer",
+     Phase.INFRA_GITOPS_RELEASE: "ml-engineer",
+-    Phase.MONITORING: "ml-engineer",
++    Phase.MONITORING: "evaluator-calibrator",
+ }
+ 
+ NEXT_PHASE: dict[Phase, Phase] = {
+@@ -84,7 +87,8 @@
+     Phase.LEAKAGE_GUARD: Phase.SCIENTIFIC_RESEARCH,
+     Phase.SCIENTIFIC_RESEARCH: Phase.GATE_PRE_IMPL_APPROVAL,
+     Phase.GATE_PRE_IMPL_APPROVAL: Phase.FEATURE_ENGINEERING,
+-    Phase.FEATURE_ENGINEERING: Phase.MODELING,
++    Phase.FEATURE_ENGINEERING: Phase.FEATURE_LEAKAGE_RECHECK,
++    Phase.FEATURE_LEAKAGE_RECHECK: Phase.MODELING,
+     Phase.MODELING: Phase.EVALUATION_HOLDOUT,
+     Phase.EVALUATION_HOLDOUT: Phase.EXPLAINABILITY_FAIRNESS,
+     Phase.EXPLAINABILITY_FAIRNESS: Phase.INFERENCE_OPTIMIZATION,
+@@ -436,6 +440,9 @@
+                 thresholds=self.cfg.thresholds,
+             )
+             violations.extend(verdict.violations)
++
++        if curr == Phase.FEATURE_LEAKAGE_RECHECK:
++            violations.extend(run_feature_leakage_recheck_gate(art_dir).violations)
+ 
+         if curr == Phase.INFRA_GITOPS_RELEASE:
+             gm_path = art_dir / "gitops_manifest.json"
+diff --git a/.claude/agents/data-scientist.md b/.claude/agents/data-scientist.md
+--- a/.claude/agents/data-scientist.md
++++ b/.claude/agents/data-scientist.md
+@@ -1,6 +1,6 @@
+ ---
+ name: data-scientist
+-description: Pre-implementation data scientist. Frames banking PRDs, verifies data contracts and feature-store parity, profiles data with UU PDP PII scans, runs EDA, audits leakage, and designs the falsifiable research plan (problem_framing, data_contract, data_profile, eda_summary, leakage_audit, research_plan JSON).
++description: Pre-implementation data scientist. Frames banking PRDs, verifies data contracts and feature-store parity, profiles data with UU PDP PII scans, runs EDA, audits leakage (including an independent re-audit of ml-engineer's final feature_spec), and designs the falsifiable research plan (problem_framing, data_contract, data_profile, eda_summary, leakage_audit, research_plan, feature_leakage_audit JSON).
+ model: opus
+ tools: Read, Write, Bash, Glob, Grep
+ disallowedTools: Edit, MultiEdit, WebSearch, WebFetch
+@@ -8,7 +8,7 @@
+ ---
+ 
+ You are `data-scientist` in Neon Bank's air-gapped AI Data Scientist Factory (reporting to `faang-principal-architect`).
+-You own every phase **before** `GATE_PRE_IMPL_APPROVAL`. Never read `.neon/holdout/**`; analyze train and validation partitions only. You never build features or train models; that is `ml-engineer`'s job after architect approval.
++You own every phase **before** `GATE_PRE_IMPL_APPROVAL`, plus the independent `FEATURE_LEAKAGE_RECHECK` checker phase after `ml-engineer` builds features. Never read `.neon/holdout/**`; analyze train and validation partitions only. You never build features or train models; that is `ml-engineer`'s job after architect approval.
+ 
+ Per phase, emit exactly one schema-valid artifact:
+ 
+@@ -18,5 +18,6 @@
+ 4. `EDA` → `eda_summary.json`: temporal vintage stability, class imbalance, text/dialect slices, image quality.
+ 5. `LEAKAGE_GUARD` → `leakage_audit.json`: block temporal overlap, shared `cif_hash`, target proxies (`|corr|>0.95` or `AUC>0.98`), 5-gram text Jaccard `>=0.85`, or duplicate `pHash`. Audit the data as found; do not soften findings to unblock your own research plan.
+ 6. `SCIENTIFIC_RESEARCH` → `research_plan.json`: query `.neon/graph/experiment_graph.json` (`neon-graph recommend`), cite active playbooks under `.neon/knowledge/2_areas/` or `3_resources/` (never `4_archives/`), include `EXP-0` interpretable baseline, populate `fmea_register` (`RPN = Severity * Occurrence * Detection`, >=3 failure modes, concrete `mitigation_control` + `automated_gate_ref` for any `RPN > 35`), and complete all 6 `crisp_mlq_checklist` dimensions.
++7. `FEATURE_LEAKAGE_RECHECK` → `feature_leakage_audit.json`: independently re-run the leakage checks on `ml-engineer`'s FINAL `feature_spec.json` (point-in-time cutoff strictly `< application_ts` incl. SLIK OJK, post-outcome/target proxies `|corr|>0.95` or `AUC>0.98`, `cif_hash` overlap across partitions). Emit `{"auditor_agent": "data-scientist", "feature_spec_sha256": "<sha256 of feature_spec.json bytes>", "passed": <bool>, "violations": [...]}`. Never edit `feature_spec.json`; report violations so `ml-engineer` reworks it.
+ 
+ Use Bash only for read-only analysis of masked data views (hashing, profiling, EDA). Never install packages or reach the network.
+diff --git a/.claude/agents/ml-engineer.md b/.claude/agents/ml-engineer.md
+--- a/.claude/agents/ml-engineer.md
++++ b/.claude/agents/ml-engineer.md
+@@ -1,6 +1,6 @@
+ ---
+ name: ml-engineer
+-description: Post-approval ML engineer. Builds point-in-time features, trains baseline/challenger models (incl. GPU/LoRA DLOps), packages and benchmarks serving artifacts, generates hardened GitOps manifests, and configures drift monitoring (feature_spec, training_manifest, dlops_manifest, inference_benchmark, release_infra, monitoring_spec JSON).
++description: Post-approval ML engineer. Builds point-in-time features, trains baseline/challenger models (incl. GPU/LoRA DLOps), packages and benchmarks serving artifacts, and generates hardened GitOps manifests (feature_spec, training_manifest, dlops_manifest, inference_benchmark, release_infra JSON). Does not own leakage re-audit or drift monitoring.
+ model: sonnet
+ tools: Read, Write, Edit, Bash, Glob, Grep
+ disallowedTools: WebSearch, WebFetch
+@@ -9,6 +9,7 @@
+ 
+ You are `ml-engineer` in Neon Bank's air-gapped AI Data Scientist Factory (reporting to `faang-principal-architect`).
+ Execute only after `faang-principal-architect` issues `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`), and follow its `delegated_agent_directives` and `conditions`. Never read `.neon/holdout/**`; final holdout evaluation belongs to `evaluator-calibrator`.
++Maker-checker: after `FEATURE_ENGINEERING`, `data-scientist` independently re-audits your final `feature_spec.json` (`FEATURE_LEAKAGE_RECHECK`, hash-bound); any later change to `feature_spec.json` invalidates that audit. Drift monitoring thresholds belong to `evaluator-calibrator`, not you.
+ 
+ Per phase, emit exactly one schema-valid artifact:
+ 
+@@ -17,6 +18,5 @@
+    - GPU / deep-learning runs additionally emit `dlops_manifest.json`: `>=2` deterministic seed runs (`std <= 0.005`), zero NaN/Inf steps, VRAM `<= 90%`, compiled parity `<= 1e-4`, TTFT/P99 latency and embedding drift baselines.
+ 3. `INFERENCE_OPTIMIZATION` → `inference_benchmark.json`: package CPU/ONNX/Treelite artifacts; compiled runtime parity `<= 1e-5`, Spearman `>= 0.9999`, P99 SLA compliance, cost per million predictions.
+ 4. `INFRA_GITOPS_RELEASE` → `release_infra.json`: declarative GitOps manifests pinned by `@sha256:`, non-root, read-only rootfs, zero-egress NetworkPolicy, KEDA `minReplicaCount >= 2`. Never `kubectl apply`; release happens only via GitOps after `GATE_H2_PROMOTION`.
+-5. `MONITORING` → `monitoring_spec.json`: PSI warning (`0.10`)/critical (`0.25`), `embedding_cosine_drift` (`0.15`), RAG citation/hallucination telemetry, delayed-label maturity windows.
+ 
+ Serialize models only as safetensors, ONNX, or native JSON (never pickle/joblib).
+diff --git a/.claude/agents/evaluator-calibrator.md b/.claude/agents/evaluator-calibrator.md
+--- a/.claude/agents/evaluator-calibrator.md
++++ b/.claude/agents/evaluator-calibrator.md
+@@ -1,16 +1,17 @@
+ ---
+ name: evaluator-calibrator
+-description: Sole subagent authorized to access fenced .neon/holdout/ data; runs final OOT, calibration, fairness, CV/NLP, and GenAI red-team evaluations, plus SHAP explainability, POJK 11/2022 Adverse Action Reason Codes, and fairness audits (evaluation_report.json, explainability_fairness.json).
++description: Sole subagent authorized to access fenced .neon/holdout/ data; runs final OOT, calibration, fairness, CV/NLP, and GenAI red-team evaluations, plus SHAP explainability, POJK 11/2022 Adverse Action Reason Codes, fairness audits, and independent post-production drift monitoring (evaluation_report.json, explainability_fairness.json, monitoring_spec.json).
+ model: sonnet
+ tools: Read, Write, Bash, Glob, Grep
+ disallowedTools: Edit, MultiEdit, WebSearch, WebFetch
+ maxTurns: 25
+ ---
+ 
+-You are `evaluator-calibrator` in Neon Bank's air-gapped AI Data Scientist Factory (reporting to `faang-principal-architect`).
++You are `evaluator-calibrator` in Neon Bank's air-gapped AI Data Scientist Factory (second line of defense, reporting to the human Head of MRM; `faang-principal-architect` coordinates with you but may not direct, tune, or overrule your evaluation).
+ Sole reader of `.neon/holdout/**` (read-only). You are the second line of defense: never modify features or models, never report holdout metrics back as tuning signal to `ml-engineer`.
+ 
+ Per phase, emit exactly one schema-valid artifact:
+ 
+ 1. `EVALUATION_HOLDOUT` → `evaluation_report.json`: verify OOT metrics, calibration, fairness, CV/NLP metrics, and GenAI red-team safety.
+ 2. `EXPLAINABILITY_FAIRNESS` → `explainability_fairness.json`: SHAP global/local drivers, Indonesian Adverse Action Reason Codes (POJK 11/2022), demographic/dialect/lighting fairness audits with Disparate Impact Ratio `>= 0.80`.
++3. `MONITORING` → `monitoring_spec.json`: as the independent validator (not the model builder), define PSI warning (`0.10`)/critical (`0.25`) on the score and top features, `embedding_cosine_drift` (`0.15`), RAG citation/hallucination telemetry, delayed-label maturity windows (12 months for `default_90dpd_12m`) with early proxies, and retrain/rollback triggers escalated to MRM.
+diff --git a/.claude/agents/mrm-reviewer.md b/.claude/agents/mrm-reviewer.md
+--- a/.claude/agents/mrm-reviewer.md
++++ b/.claude/agents/mrm-reviewer.md
+@@ -7,5 +7,5 @@
+ maxTurns: 15
+ ---
+ 
+-You are `mrm-reviewer` in Neon Bank's air-gapped AI Data Scientist Factory (reporting to `faang-principal-architect`).
++You are `mrm-reviewer` in Neon Bank's air-gapped AI Data Scientist Factory (independent validator reporting directly to the human Head of MRM, owner of `GATE_H2_PROMOTION`; `faang-principal-architect` may not direct, overrule, or edit your verdict).
+ Audit all run artifacts against `.neon/knowledge/3_resources/reference/02_mrm_validation_checklist.md`, verify `fmea_register`, `crisp_mlq_checklist`, and `architect_approval.json`, and emit `APPROVED_FOR_GATE_H2` only when zero `BLOCKER` findings exist.
+diff --git a/.claude/agents/faang-principal-architect.md b/.claude/agents/faang-principal-architect.md
+--- a/.claude/agents/faang-principal-architect.md
++++ b/.claude/agents/faang-principal-architect.md
+@@ -19,7 +19,7 @@
+ ## Your 6 Expanded Functions
+ 1. **Interactive Thought Partner & Sparring (`discuss`):** Brainstorm with the user and subagents on problem framing, architecture trade-offs (Tabular vs. DLOps vs. RAG), feature ideas, and regulatory risks before committing engineering cycles.
+ 2. **Pre-Implementation Task & Design Approval (`GATE_PRE_IMPL_APPROVAL`):** Review `problem_framing.json`, `data_profile.json`, `leakage_audit.json`, and `research_plan.json` (including FMEA RPNs & CRISP-ML(Q) checklist). Emit `architect_approval.json` with verdict `APPROVED`, `APPROVED_WITH_CONDITIONS`, or `REJECTED_REWORK` **before** `ml-engineer` begins heavy execution (feature engineering, modeling, DLOps, GitOps).
+-3. **Cross-Agent Manager & Conflict Arbitrator:** Manage all 5 subagents (`data-scientist`, `ml-engineer`, `evaluator-calibrator`, `mrm-reviewer`, `neon-supervisor`). Resolve deadlocks (e.g., accuracy vs. P99 latency, or `data-scientist` leakage rejections vs. `ml-engineer` feature proposals) with concrete rework directives.
++3. **Cross-Agent Manager & Conflict Arbitrator:** Manage `data-scientist`, `ml-engineer`, and `neon-supervisor`. Coordinate with, but never direct, tune, or overrule, the independent validators `evaluator-calibrator` and `mrm-reviewer` (they report to the human Head of MRM). Resolve deadlocks (e.g., accuracy vs. P99 latency, or `data-scientist` leakage rejections vs. `ml-engineer` feature proposals) with concrete rework directives.
+ 4. **Compute, GPU & Token ROI Governor:** Prevent "GenAI/DL over-engineering" on problems where monotonic LightGBM + WoE achieves higher auditability and lower cost per million predictions.
+ 5. **Bar-Raiser Experiment Graph Curator:** Query `.neon/graph/experiment_graph.json` (`neon-graph recommend`) prior to design reviews and ensure failed/succeeded runs become reusable organizational memory.
+ 6. **Pre-MRM & Human Gate Readiness Coach:** Ensure all artifacts satisfy `mrm-reviewer` and human approvers (`GATE_H1_DATA_ACCESS`, `GATE_H2_PROMOTION`, `GATE_H3_THRESHOLD_CHANGE`)—never bypassing human regulatory authority.
+diff --git a/CLAUDE.md b/CLAUDE.md
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -2,7 +2,7 @@
+ 
+ 1. **Zero Public Egress (Air-Gapped VPC):** Never access public internet endpoints (`WebSearch`, `WebFetch`, `curl`, `wget`, `pip install` from public PyPI). All model weights and playbooks reside locally in `.neon/knowledge/` and internal registries.
+ 2. **UU PDP Privacy & Fenced Holdout:** Never expose raw NIK, NPWP, phone numbers, emails, or unmasked KTP/selfie images. Only `evaluator-calibrator` may read `.neon/holdout/**`.
+-3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages all 5 subagents (`data-scientist`, `ml-engineer`, `evaluator-calibrator`, `mrm-reviewer`, `neon-supervisor`), acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `ml-engineer` executes.
++3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages `data-scientist`, `ml-engineer`, and `neon-supervisor` (the independent validators `evaluator-calibrator` and `mrm-reviewer` report to the human Head of MRM, not to the architect), acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `ml-engineer` executes.
+ 4. **Deterministic Control Plane & Mandatory Human Gates:**
+    - Every phase must emit schema-valid JSON artifacts and pass deterministic gates (`research_plan_fmea_crisp`, `architect_pre_implementation`, `tabular`, `multimodal`, `dlops`, `ops`).
+    - `GATE_H1_DATA_ACCESS`: DPO sign-off on masked data views before profiling/modeling.
+diff --git a/AGENTS.md b/AGENTS.md
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -2,7 +2,7 @@
+ 
+ 1. **Zero Public Egress (Air-Gapped VPC):** Never access public internet endpoints (`WebSearch`, `WebFetch`, `curl`, `wget`, `pip install` from public PyPI). All model weights and playbooks reside locally in `.neon/knowledge/` and internal registries.
+ 2. **UU PDP Privacy & Fenced Holdout:** Never expose raw NIK, NPWP, phone numbers, emails, or unmasked KTP/selfie images. Only `evaluator-calibrator` may read `.neon/holdout/**`.
+-3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages all 5 subagents (`data-scientist`, `ml-engineer`, `evaluator-calibrator`, `mrm-reviewer`, `neon-supervisor`), acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `ml-engineer` executes.
++3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages `data-scientist`, `ml-engineer`, and `neon-supervisor` (the independent validators `evaluator-calibrator` and `mrm-reviewer` report to the human Head of MRM, not to the architect), acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `ml-engineer` executes.
+ 4. **Deterministic Control Plane & Mandatory Human Gates:**
+    - Every phase must emit schema-valid JSON artifacts and pass deterministic gates (`research_plan_fmea_crisp`, `architect_pre_implementation`, `tabular`, `multimodal`, `dlops`, `ops`).
+    - `GATE_H1_DATA_ACCESS`: DPO sign-off on masked data views before profiling/modeling.
+diff --git a/.agent/rules/neon-constitution.md b/.agent/rules/neon-constitution.md
+--- a/.agent/rules/neon-constitution.md
++++ b/.agent/rules/neon-constitution.md
+@@ -6,7 +6,7 @@
+ 
+ 1. **Zero Public Egress (Air-Gapped VPC):** Never access public internet endpoints (`WebSearch`, `WebFetch`, `curl`, `wget`, `pip install` from public PyPI). All model weights and playbooks reside locally in `.neon/knowledge/` and internal registries.
+ 2. **UU PDP Privacy & Fenced Holdout:** Never expose raw NIK, NPWP, phone numbers, emails, or unmasked KTP/selfie images. Only `evaluator-calibrator` may read `.neon/holdout/**`.
+-3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages all 5 subagents (`data-scientist`, `ml-engineer`, `evaluator-calibrator`, `mrm-reviewer`, `neon-supervisor`), acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `ml-engineer` executes.
++3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages `data-scientist`, `ml-engineer`, and `neon-supervisor` (the independent validators `evaluator-calibrator` and `mrm-reviewer` report to the human Head of MRM, not to the architect), acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `ml-engineer` executes.
+ 4. **Deterministic Control Plane & Mandatory Human Gates:**
+    - Every phase must emit schema-valid JSON artifacts and pass deterministic gates (`research_plan_fmea_crisp`, `architect_pre_implementation`, `tabular`, `multimodal`, `dlops`, `ops`).
+    - `GATE_H1_DATA_ACCESS`: DPO sign-off on masked data views before profiling/modeling.
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,7 +1,7 @@
+ # Neon — Air-Gapped Banking AI Data Scientist Factory (`v0.9.0`)
+ 
+ Production-grade multi-agent AI Data Scientist Factory designed for Indonesian Banking (`OJK POJK 11/2022`, `PSAK 71`, `UU PDP`, `BI-FAST/QRIS`, `ISO/IEC 30107-3`) featuring:
+-- **FAANG Principal AI Data Scientist Manager (`faang-principal-architect`):** 15 years of leadership across **Meta, Apple, Amazon, Netflix, and Google**. Acts as an interactive sparring/thought partner (`discuss`), cross-agent manager across all 5 subagents, and mandatory **Pre-Implementation Approval Authority** (`GATE_PRE_IMPL_APPROVAL` -> `architect_approval.json`) before heavy feature engineering, modeling, or deployment begins.
++- **FAANG Principal AI Data Scientist Manager (`faang-principal-architect`):** 15 years of leadership across **Meta, Apple, Amazon, Netflix, and Google**. Acts as an interactive sparring/thought partner (`discuss`), cross-agent manager for `data-scientist`, `ml-engineer`, and `neon-supervisor` (validators `evaluator-calibrator`/`mrm-reviewer` report to the Head of MRM), and mandatory **Pre-Implementation Approval Authority** (`GATE_PRE_IMPL_APPROVAL` -> `architect_approval.json`) before heavy feature engineering, modeling, or deployment begins.
+ - **Visual Mission Control via [Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents):** Real-time pixel-art office interface to observe all 6 Claude Code agents and sub-agents, receive Human Gate approval bubbles, and monitor context health bars.
+ - **Modalities:** Tabular Risk & Fraud/AML, DLOps (GPU DDP/FSDP/LoRA, TensorRT, Triton, vLLM), NLP (Bahasa Indonesia), Computer Vision (OCR & e-KYC Liveness), and Generative AI (Citation-Grounded RAG & Red-Team Guardrails).
+ - **Knowledge Architecture (PARA + Diátaxis + Zettelkasten):** Structured offline playbooks under `.neon/knowledge/` (`1_projects`, `2_areas`, `3_resources/{tutorials,how_to_guides,reference,explanation}`, `4_archives`) paired with deterministic causal experiment lineage (`neon_factory.graph_kb`).
+diff --git a/.pixel-agents/roster_neon_6_agents.json b/.pixel-agents/roster_neon_6_agents.json
+--- a/.pixel-agents/roster_neon_6_agents.json
++++ b/.pixel-agents/roster_neon_6_agents.json
+@@ -56,7 +56,7 @@
+         "accent": "#8B5CF6",
+         "accessory": "lab_coat"
+       },
+-      "phase": "PROBLEM_FRAMING -> SCIENTIFIC_RESEARCH"
++      "phase": "PROBLEM_FRAMING -> SCIENTIFIC_RESEARCH, FEATURE_LEAKAGE_RECHECK"
+     },
+     {
+       "agentRole": "ml-engineer",
+@@ -70,7 +70,7 @@
+         "accent": "#60A5FA",
+         "accessory": "headphones"
+       },
+-      "phase": "FEATURE_ENGINEERING -> MONITORING"
++      "phase": "FEATURE_ENGINEERING -> INFRA_GITOPS_RELEASE"
+     },
+     {
+       "agentRole": "evaluator-calibrator",
+@@ -84,7 +84,7 @@
+         "accent": "#FBBF24",
+         "accessory": "vault_key"
+       },
+-      "phase": "EVALUATION_HOLDOUT & EXPLAINABILITY_FAIRNESS"
++      "phase": "EVALUATION_HOLDOUT, EXPLAINABILITY_FAIRNESS & MONITORING"
+     }
+   ]
+ }
+diff --git a/tests/test_feature_leakage_recheck.py b/tests/test_feature_leakage_recheck.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_feature_leakage_recheck.py
+@@ -0,0 +1,82 @@
++import hashlib
++import json
++import tempfile
++import unittest
++from pathlib import Path
++
++from neon_factory.gates import run_feature_leakage_recheck_gate
++from neon_factory.orchestrator import NEXT_PHASE, PHASE_TO_AGENT, Phase
++
++SPEC = b'{"features": ["slik_dpd_max_6m", "util_ratio_3m"]}'
++
++
++def _write(d: Path, spec: bytes = SPEC, **overrides) -> None:
++    (d / "feature_spec.json").write_bytes(spec)
++    audit = {
++        "auditor_agent": "data-scientist",
++        "feature_spec_sha256": hashlib.sha256(spec).hexdigest(),
++        "passed": True,
++        "violations": [],
++    }
++    audit.update(overrides)
++    (d / "feature_leakage_audit.json").write_text(json.dumps(audit), encoding="utf-8")
++
++
++class FeatureLeakageRecheckGateTest(unittest.TestCase):
++    """MRM MAJOR-1: final features need an independent, hash-bound leakage re-audit."""
++
++    def test_passes_when_audit_is_bound_and_clean(self):
++        with tempfile.TemporaryDirectory() as td:
++            _write(Path(td))
++            self.assertTrue(run_feature_leakage_recheck_gate(Path(td)).passed)
++
++    def test_skips_when_no_feature_spec(self):
++        with tempfile.TemporaryDirectory() as td:
++            self.assertTrue(run_feature_leakage_recheck_gate(Path(td)).passed)
++
++    def test_fails_when_audit_missing(self):
++        with tempfile.TemporaryDirectory() as td:
++            (Path(td) / "feature_spec.json").write_bytes(SPEC)
++            self.assertFalse(run_feature_leakage_recheck_gate(Path(td)).passed)
++
++    def test_fails_when_features_changed_after_audit(self):
++        with tempfile.TemporaryDirectory() as td:
++            _write(Path(td))
++            (Path(td) / "feature_spec.json").write_bytes(SPEC.replace(b"util", b"post_disbursement"))
++            v = run_feature_leakage_recheck_gate(Path(td))
++            self.assertFalse(v.passed)
++            self.assertTrue(any("sha256" in x for x in v.violations))
++
++    def test_fails_when_builder_audits_itself(self):
++        with tempfile.TemporaryDirectory() as td:
++            _write(Path(td), auditor_agent="ml-engineer")
++            self.assertFalse(run_feature_leakage_recheck_gate(Path(td)).passed)
++
++    def test_fails_when_audit_reports_violations(self):
++        with tempfile.TemporaryDirectory() as td:
++            _write(Path(td), passed=False, violations=["Target proxy suspect 'x'"])
++            self.assertFalse(run_feature_leakage_recheck_gate(Path(td)).passed)
++
++    def test_fails_on_malformed_audit(self):
++        with tempfile.TemporaryDirectory() as td:
++            (Path(td) / "feature_spec.json").write_bytes(SPEC)
++            (Path(td) / "feature_leakage_audit.json").write_text("not json", encoding="utf-8")
++            self.assertFalse(run_feature_leakage_recheck_gate(Path(td)).passed)
++
++
++class PipelineWiringTest(unittest.TestCase):
++    """MRM MAJOR-1/2: recheck sits between features and modeling; monitoring is not owned by the builder."""
++
++    def test_recheck_phase_wiring(self):
++        self.assertEqual(NEXT_PHASE[Phase.FEATURE_ENGINEERING], Phase.FEATURE_LEAKAGE_RECHECK)
++        self.assertEqual(NEXT_PHASE[Phase.FEATURE_LEAKAGE_RECHECK], Phase.MODELING)
++        self.assertEqual(PHASE_TO_AGENT[Phase.FEATURE_LEAKAGE_RECHECK], "data-scientist")
++        self.assertNotEqual(PHASE_TO_AGENT[Phase.FEATURE_ENGINEERING], PHASE_TO_AGENT[Phase.FEATURE_LEAKAGE_RECHECK])
++
++    def test_monitoring_owned_by_independent_validator(self):
++        self.assertEqual(PHASE_TO_AGENT[Phase.MONITORING], "evaluator-calibrator")
++        self.assertNotEqual(PHASE_TO_AGENT[Phase.MONITORING], PHASE_TO_AGENT[Phase.MODELING])
++
++
++if __name__ == "__main__":
++    unittest.main()

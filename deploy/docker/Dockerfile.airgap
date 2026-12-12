@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1.7
+FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04@sha256:920233090a25a0e92784874b68c08b604e87777b39757767554463722b7d72d3 AS builder
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN apt-get update && apt-get install -y --no-install-recommends python3.11 python3.11-venv python3-pip ca-certificates \
+    && python3.11 -m venv /opt/venv \
+    && rm -rf /var/lib/apt/lists/*
+ENV PATH="/opt/venv/bin:$PATH"
+WORKDIR /build
+COPY pyproject.toml /build/pyproject.toml
+COPY src /build/src
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir .
+
+FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04@sha256:920233090a25a0e92784874b68c08b604e87777b39757767554463722b7d72d3 AS runtime
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 DISABLE_TELEMETRY=1 PATH="/opt/venv/bin:$PATH"
+RUN apt-get update && apt-get install -y --no-install-recommends python3.11 ca-certificates jq libgomp1 \
+    && ln -sf /usr/bin/python3.11 /usr/bin/python3 \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /usr/bin/curl /usr/bin/wget /usr/bin/git /usr/bin/ssh /usr/bin/scp /usr/bin/pip /usr/bin/pip3 /opt/venv/bin/pip*
+RUN groupadd -g 10001 neon && useradd -u 10001 -g neon -m -s /bin/bash neon
+COPY --from=builder --chown=neon:neon /opt/venv /opt/venv
+WORKDIR /workspace
+COPY --chown=neon:neon . /workspace/
+RUN python3 scripts/sync_agent_runtimes.py \
+    && chmod -R a-w /workspace/.neon/knowledge /workspace/schemas /workspace/.claude/hooks /workspace/.claude/settings.json /workspace/src/neon_factory
+USER neon
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 CMD PYTHONPATH=/workspace/src python3 scripts/neon_doctor.py || exit 1
+ENTRYPOINT ["python3", "-m", "neon_factory.orchestrator"]

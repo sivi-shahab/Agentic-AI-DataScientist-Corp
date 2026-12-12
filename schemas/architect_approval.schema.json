@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArchitectPreImplementationApprovalArtifact",
+  "type": "object",
+  "required": [
+    "run_id",
+    "reviewer_agent",
+    "target_phase",
+    "verdict",
+    "faang_bar_raiser_checks",
+    "architectural_guidance",
+    "delegated_agent_directives",
+    "conditions",
+    "approved_at_utc"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer_agent": {
+      "type": "string",
+      "const": "faang-principal-architect"
+    },
+    "target_phase": {
+      "type": "string",
+      "enum": [
+        "FEATURE_ENGINEERING",
+        "MODELING",
+        "INFERENCE_OPTIMIZATION",
+        "INFRA_GITOPS_RELEASE"
+      ]
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "APPROVED",
+        "APPROVED_WITH_CONDITIONS",
+        "REJECTED_REWORK"
+      ]
+    },
+    "faang_bar_raiser_checks": {
+      "type": "object",
+      "required": [
+        "google_baseline_first_verified",
+        "meta_calibration_and_parity_planned",
+        "amazon_working_backwards_roi_justified",
+        "netflix_falsifiable_hypotheses_verified",
+        "apple_privacy_by_design_verified"
+      ],
+      "properties": {
+        "google_baseline_first_verified": {
+          "type": "boolean"
+        },
+        "meta_calibration_and_parity_planned": {
+          "type": "boolean"
+        },
+        "amazon_working_backwards_roi_justified": {
+          "type": "boolean"
+        },
+        "netflix_falsifiable_hypotheses_verified": {
+          "type": "boolean"
+        },
+        "apple_privacy_by_design_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "architectural_guidance": {
+      "type": "string",
+      "minLength": 15
+    },
+    "delegated_agent_directives": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "agent_role",
+          "directive",
+          "acceptance_criteria"
+        ],
+        "properties": {
+          "agent_role": {
+            "type": "string"
+          },
+          "directive": {
+            "type": "string"
+          },
+          "acceptance_criteria": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rework_target_phase": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "approved_at_utc": {
+      "type": "string"
+    }
+  }
+}

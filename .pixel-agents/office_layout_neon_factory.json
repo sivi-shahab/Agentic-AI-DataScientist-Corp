@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "1.0",
+  "name": "Neon AI Data Scientist Factory \u2014 Banking HQ (v0.8.0)",
+  "description": "4-Zone Air-Gapped Banking ML/DL/GenAI Office for 17 Orchestrated Agents",
+  "grid": {
+    "width": 28,
+    "height": 20,
+    "tileSizePx": 32
+  },
+  "securityProfile": {
+    "skipPermissions": false,
+    "watchAllSessions": true,
+    "bindHost": "127.0.0.1",
+    "defaultPort": 3100,
+    "allowExternalTailscale": false
+  },
+  "areas": [
+    {
+      "id": "area_governance",
+      "name": "Governance & Bar-Raiser",
+      "color": "#F59E0B",
+      "floorStyle": "executive_wood",
+      "bounds": {
+        "x": 1,
+        "y": 1,
+        "width": 12,
+        "height": 8
+      },
+      "assignedAgents": [
+        "faang-principal-architect",
+        "mrm-reviewer",
+        "neon-supervisor"
+      ]
+    },
+    {
+      "id": "area_data_research",
+      "name": "Data & Research Lab",
+      "color": "#38BDF8",
+      "floorStyle": "lab_slate",
+      "bounds": {
+        "x": 14,
+        "y": 1,
+        "width": 13,
+        "height": 8
+      },
+      "assignedAgents": [
+        "data-scientist"
+      ]
+    },
+    {
+      "id": "area_build_holdout",
+      "name": "Build & Holdout Vault",
+      "color": "#3B82F6",
+      "floorStyle": "vault_steel",
+      "bounds": {
+        "x": 1,
+        "y": 10,
+        "width": 12,
+        "height": 9
+      },
+      "assignedAgents": [
+        "ml-engineer",
+        "evaluator-calibrator"
+      ]
+    },
+    {
+      "id": "area_xai_gitops",
+      "name": "XAI & GitOps Ops",
+      "color": "#10B981",
+      "floorStyle": "ops_grid",
+      "bounds": {
+        "x": 14,
+        "y": 10,
+        "width": 13,
+        "height": 9
+      },
+      "assignedAgents": []
+    }
+  ],
+  "desks": [
+    {
+      "id": "desk_01",
+      "areaId": "area_governance",
+      "agentRole": "faang-principal-architect",
+      "x": 3,
+      "y": 3,
+      "facing": "south",
+      "label": "faang-principal-architect"
+    },
+    {
+      "id": "desk_02",
+      "areaId": "area_governance",
+      "agentRole": "mrm-reviewer",
+      "x": 7,
+      "y": 3,
+      "facing": "south",
+      "label": "mrm-reviewer"
+    },
+    {
+      "id": "desk_03",
+      "areaId": "area_governance",
+      "agentRole": "neon-supervisor",
+      "x": 10,
+      "y": 6,
+      "facing": "west",
+      "label": "neon-supervisor"
+    },
+    {
+      "id": "desk_04",
+      "areaId": "area_data_research",
+      "agentRole": "data-scientist",
+      "x": 20,
+      "y": 4,
+      "facing": "south",
+      "label": "data-scientist"
+    },
+    {
+      "id": "desk_05",
+      "areaId": "area_build_holdout",
+      "agentRole": "ml-engineer",
+      "x": 5,
+      "y": 12,
+      "facing": "south",
+      "label": "ml-engineer"
+    },
+    {
+      "id": "desk_06",
+      "areaId": "area_build_holdout",
+      "agentRole": "evaluator-calibrator",
+      "x": 9,
+      "y": 16,
+      "facing": "north",
+      "label": "evaluator-calibrator",
+      "restrictedFence": ".neon/holdout/**"
+    }
+  ],
+  "furniture": [
+    {
+      "type": "conference_table",
+      "x": 5,
+      "y": 6,
+      "label": "FAANG Sparring Table"
+    },
+    {
+      "type": "bookshelf",
+      "x": 26,
+      "y": 2,
+      "label": "PARA + Diataxis KB"
+    },
+    {
+      "type": "whiteboard",
+      "x": 19,
+      "y": 1,
+      "label": "FMEA & CRISP-ML(Q) Board"
+    },
+    {
+      "type": "server_rack",
+      "x": 11,
+      "y": 15,
+      "label": "Fenced Holdout Vault"
+    },
+    {
+      "type": "server_rack",
+      "x": 26,
+      "y": 15,
+      "label": "Air-Gap Registry & Ed25519 HSM"
+    },
+    {
+      "type": "coffee_machine",
+      "x": 13,
+      "y": 9,
+      "label": "Lounge"
+    }
+  ]
+}

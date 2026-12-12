@@ -1,0 +1,11 @@
+{
+  "run_id": "run-kta-001",
+  "initiator": "ds-lead@neonbank.co.id",
+  "phase": "GATE_H1_DATA_ACCESS",
+  "outcome": "AWAITING_HUMAN",
+  "spend_usd": 0.0,
+  "decision_threshold": 0.5,
+  "retries": {},
+  "approvals": {},
+  "created_at_utc": "2026-12-12T07:34:27.889406+00:00"
+}

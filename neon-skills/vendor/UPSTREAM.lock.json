@@ -1,0 +1,331 @@
+{
+  "agent-evaluation": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/agent-evaluation",
+    "status": "deferred",
+    "note": "GenAI pack: localise judges/PII/Databricks first",
+    "files": 18,
+    "sha256": "be4290db8cc8c18ed46ca63272eaf6be534041f31b5d507de6d8ab937b8c3bda"
+  },
+  "ai-model-privacy-audit": {
+    "source": "~/.claude/plugins/cache/privacy-data-protection-skills/privacy-skills-complete/1.0.0/skills/ai-model-privacy-audit",
+    "status": "preload",
+    "note": "Apache-2.0; no canary injection without H1",
+    "files": 5,
+    "sha256": "d4d5ee6f5ee4192b4e3f88a2274a0d81770865a6e8437526f5bd7adde71fb768"
+  },
+  "airflow-dag-patterns": {
+    "source": "~/.claude/skills/airflow-dag-patterns",
+    "status": "preload",
+    "note": "references use S3/HTTP sensors",
+    "files": 2,
+    "sha256": "017585e65c4a8ff304f43760d53be756bd4b5098c0dcf16a27108f6f44d58ba5"
+  },
+  "analyze-mlflow-chat-session": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/analyze-mlflow-chat-session",
+    "status": "deferred",
+    "note": "GenAI pack: localise judges/PII/Databricks first",
+    "files": 3,
+    "sha256": "fb244ba468ae541573823157ba900b3239c64a5959099959146f67fcd3c0c784"
+  },
+  "analyze-mlflow-trace": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/analyze-mlflow-trace",
+    "status": "deferred",
+    "note": "GenAI pack: localise judges/PII/Databricks first",
+    "files": 2,
+    "sha256": "f0637cffde714fdb9cc066f15b62223df13eb95a218d373db8491d0321e7d1ce"
+  },
+  "architecture-decision-records": {
+    "source": "~/.claude/skills/architecture-decision-records",
+    "status": "preload",
+    "note": "skip the brew adr-tools block",
+    "files": 1,
+    "sha256": "aae8098292356e7237b6f3b5f3e736d2bdb544eb70a20e7288e3298edec46686"
+  },
+  "attack-tree-construction": {
+    "source": "~/.claude/skills/attack-tree-construction",
+    "status": "preload",
+    "note": "add AI/ML attack trees",
+    "files": 2,
+    "sha256": "ca93f87d33d5828f34d6c1b275ac9473e3acdede6cfdd5e2782956fedb1115eb"
+  },
+  "build-a-scorer": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/build-a-scorer",
+    "status": "deferred",
+    "note": "GenAI pack: localise judges/PII/Databricks first",
+    "files": 1,
+    "sha256": "64ab1b2acff26d959f96eec28adb6c3c2decaa47eff685ecf050807c638cebc4"
+  },
+  "data-lineage-tracking": {
+    "source": "~/.claude/plugins/cache/privacy-data-protection-skills/privacy-skills-complete/1.0.0/skills/data-lineage-tracking",
+    "status": "preload",
+    "note": "Apache-2.0",
+    "files": 5,
+    "sha256": "65f032792128262927954703c5278fc44f84ce3677b142b389957fc464c62c06"
+  },
+  "data-quality-frameworks": {
+    "source": "~/.claude/skills/data-quality-frameworks",
+    "status": "preload",
+    "note": "GX from internal mirror; L85-120 garbled",
+    "files": 2,
+    "sha256": "fc4b7f76e7b6ab6de7b58082adfcdb9e03840baf36ce73052e73f1b8a0853893"
+  },
+  "dataset-curation": {
+    "source": "~/.claude/skills/dataset-curation",
+    "status": "rejected",
+    "note": "LLM fine-tuning only; see neon-leakage-oot",
+    "files": 3,
+    "sha256": "55545be0c43f02be0a16c439b1a64da15422236471c9b097087f92c82342377a"
+  },
+  "debug-agent": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/debug-agent",
+    "status": "deferred",
+    "note": "GenAI pack: localise judges/PII/Databricks first",
+    "files": 2,
+    "sha256": "34f4a5e9b0dbe9645f2f05510a4c49347c6f1adc78eb83324cf1666edaa151c0"
+  },
+  "deployment-pipeline-design": {
+    "source": "~/.claude/skills/deployment-pipeline-design",
+    "status": "preload",
+    "note": "references deploy imperatively",
+    "files": 3,
+    "sha256": "791dbf6eb26565669b989a039292c10d9dc1a447c5e988c645058c2222b7624e"
+  },
+  "engineering-features-for-machine-learning": {
+    "source": "~/.claude/plugins/cache/claude-code-plugins-plus/feature-engineering-toolkit/1.23.0/skills/engineering-features-for-machine-learning",
+    "status": "rejected",
+    "note": "stub, Bash(cmd:*); see neon-mlops",
+    "files": 8,
+    "sha256": "973450276bd310562d1267bc3b6d793a809ecd596cfd7a430366df5952eefc78"
+  },
+  "explaining-machine-learning-models": {
+    "source": "~/.claude/plugins/cache/claude-code-plugins-plus/model-explainability-tool/1.21.0/skills/explaining-machine-learning-models",
+    "status": "rejected",
+    "note": "stub, Bash(cmd:*); see neon-reason-codes",
+    "files": 7,
+    "sha256": "a51ca6430f3c2af6753d361ba9438111e6b9a291973255d69a4892aa7364f9e7"
+  },
+  "fix-agent-issue": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/fix-agent-issue",
+    "status": "deferred",
+    "note": "GenAI pack: localise judges/PII/Databricks first",
+    "files": 2,
+    "sha256": "5be6e62ecfdfd0d99fb7d542eb115081131117ff5c46037f8a2943f0dfcd9964"
+  },
+  "gdpr-data-handling": {
+    "source": "~/.claude/skills/gdpr-data-handling",
+    "status": "preload",
+    "note": "map to UU PDP",
+    "files": 2,
+    "sha256": "2dc145ac70d7bd2293e003e7455f4b8c11c4943f7c73fba54752571f5d71dce6"
+  },
+  "gitops-workflow": {
+    "source": "~/.claude/skills/gitops-workflow",
+    "status": "rejected",
+    "note": "public-URL kubectl apply, curl|bash install, prints admin secret",
+    "files": 3,
+    "sha256": "9630d0711fdfb1079d567f516303abf02ea2b7a4f45683046ae5412807814934"
+  },
+  "helm-chart-scaffolding": {
+    "source": "~/.claude/skills/helm-chart-scaffolding",
+    "status": "preload",
+    "note": "helm lint/template only",
+    "files": 6,
+    "sha256": "2859cf38647a42ed29914d7ae70dd23c59c3039355cda20b603984fd185c6d8c"
+  },
+  "implementing-mlops": {
+    "source": "~/.claude/plugins/cache/ai-design-components/devops-skills/76551b7b19eb/skills/implementing-mlops",
+    "status": "rejected",
+    "note": "auto retrain/rollback, pickle, SaaS; see neon-mlops",
+    "files": 19,
+    "sha256": "92d04df8586571f6bba9fc15a5764caf1e1c278632c67d47ab5ef659807cda9c"
+  },
+  "incident-runbook-templates": {
+    "source": "~/.claude/skills/incident-runbook-templates",
+    "status": "preload",
+    "note": "rollback = git revert",
+    "files": 2,
+    "sha256": "1092b093dfdf2c1dc5ab64a9ae5101cc45f2f9d03e9b6fa772545ba6b16cbbcf"
+  },
+  "instrumenting-with-mlflow-tracing": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/instrumenting-with-mlflow-tracing",
+    "status": "deferred",
+    "note": "GenAI pack: localise judges/PII/Databricks first",
+    "files": 9,
+    "sha256": "ee7d7f84965f527ee78dd2075e9eaf1da6059b988ca0479fcf247662a1268f66"
+  },
+  "k8s-security-policies": {
+    "source": "~/.claude/skills/k8s-security-policies",
+    "status": "preload",
+    "note": "PSP obsolete; GitOps only",
+    "files": 3,
+    "sha256": "ff517be40c8fb2d10c29704be90ac8912d681f9ded1471560a4bca535f20cea8"
+  },
+  "llm-evaluation": {
+    "source": "~/.claude/skills/llm-evaluation",
+    "status": "preload",
+    "note": "local judge/BERTScore weights only",
+    "files": 2,
+    "sha256": "6ee704ac5c78468052e0a246f9dbcf462b4bb842f0743227d5bef0c39073c73f"
+  },
+  "ml-pipeline-workflow": {
+    "source": "~/.claude/skills/ml-pipeline-workflow",
+    "status": "rejected",
+    "note": "auto deploy/rollback/retrain bypasses H2/H3",
+    "files": 1,
+    "sha256": "15fb40fc0bfd8813f878bc29ed368e73753709bf1194c985ca50380e37ae9bf3"
+  },
+  "mlflow": {
+    "source": "~/.claude/skills/mlflow",
+    "status": "library",
+    "note": "Orchestra Research, MIT; not reviewed; 704 lines",
+    "files": 4,
+    "sha256": "42b8341127c656303642b94dcc31e0487dcf6ec3d0ee0dba84884daa78776175"
+  },
+  "mlflow-agent": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/mlflow-agent",
+    "status": "rejected",
+    "note": "router only",
+    "files": 1,
+    "sha256": "b04c8885c8b9c725891753da6d1c5ca21da97efeacfc95b017fe951420d234a1"
+  },
+  "mlflow-onboarding": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/mlflow-onboarding",
+    "status": "preload",
+    "note": "autolog(log_models=False); drop Databricks/doc URLs",
+    "files": 1,
+    "sha256": "2ee702954ca6c0264ca374fa6c1af981b7529267a2da473bfcdecdbb2f9bd969"
+  },
+  "on-call-handoff-patterns": {
+    "source": "~/.claude/skills/on-call-handoff-patterns",
+    "status": "preload",
+    "note": "replace SaaS channels",
+    "files": 2,
+    "sha256": "62d471c1f89ced946d9e50088317886b0dfffe5d3ac478d909ad479588bb39f9"
+  },
+  "pii-detection-pipeline": {
+    "source": "~/.claude/plugins/cache/privacy-data-protection-skills/privacy-skills-complete/1.0.0/skills/pii-detection-pipeline",
+    "status": "rejected",
+    "note": "raw matches kept, unsalted hash, US-only, Macie; see neon-pii-uupdp",
+    "files": 5,
+    "sha256": "840bb9e42c427ab27cc37df491dfda07708a55ae2340740833570daaa88484cf"
+  },
+  "postmortem-writing": {
+    "source": "~/.claude/skills/postmortem-writing",
+    "status": "preload",
+    "note": "template 1 missing",
+    "files": 2,
+    "sha256": "d6dd4ebbf495550b00c88f5c2bc5b101e98b429aa44e5b1b8144c0dca82348a2"
+  },
+  "product-capability": {
+    "source": "~/.claude/skills/product-capability",
+    "status": "preload",
+    "note": "ECC hand-off skills may be absent",
+    "files": 1,
+    "sha256": "370be4543858042d88aa5be20a0c0e4cfc8aba36b34890eca61febd06eec9dd8"
+  },
+  "product-lens": {
+    "source": "~/.claude/skills/product-lens",
+    "status": "deferred",
+    "note": "startup framing; mode 3 implies installs",
+    "files": 1,
+    "sha256": "e146809eed968b47276e2bee7a99c2fb0bb173d7fce0087d28594614ffcd2c29"
+  },
+  "production-audit": {
+    "source": "~/.claude/skills/production-audit",
+    "status": "preload",
+    "note": "web-app oriented",
+    "files": 1,
+    "sha256": "0d05555a7b8613d1d8fda4e493ae901bbe4f9ec0925eaedc3d08632eec40820e"
+  },
+  "prometheus-configuration": {
+    "source": "~/.claude/skills/prometheus-configuration",
+    "status": "rejected",
+    "note": "infra metrics only; see neon-drift-psi",
+    "files": 2,
+    "sha256": "9ae8b1655708c3f762908837586520c3d8bcfcc1e56a51ea1a28075a162a85d0"
+  },
+  "python-testing-patterns": {
+    "source": "~/.claude/skills/python-testing-patterns",
+    "status": "preload",
+    "note": "plugins from internal mirror",
+    "files": 3,
+    "sha256": "22d53be9812ee5f69e91bf38dd0a9605245294a1c4dff8aec37c42ba23310f71"
+  },
+  "quantized-export": {
+    "source": "~/.claude/skills/quantized-export",
+    "status": "rejected",
+    "note": "LLM-only quantization; see neon-mlops",
+    "files": 2,
+    "sha256": "935c171e7bb88a7e8a8b65438da6204d369bdf8880567efcbff031b30cbe10b7"
+  },
+  "querying-mlflow-metrics": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/querying-mlflow-metrics",
+    "status": "preload",
+    "note": "internal tracking server only",
+    "files": 3,
+    "sha256": "bbd428064bd2ee7e972c7aa92d347e17a71dc096c96411fbe3143831daa7d2d0"
+  },
+  "retrieving-mlflow-traces": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/retrieving-mlflow-traces",
+    "status": "deferred",
+    "note": "GenAI pack: localise judges/PII/Databricks first",
+    "files": 1,
+    "sha256": "22e17a0d05317aaf99d481005fb2af135bbab25bb6fb20343737980b9ad8c2a7"
+  },
+  "sagemaker-mlflow": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/sagemaker-mlflow",
+    "status": "rejected",
+    "note": "AWS",
+    "files": 3,
+    "sha256": "74e4b5ad7fe927b8e8433a47a24bccf97e15fd401e5d4a39593b05f0e0decec0"
+  },
+  "searching-mlflow-docs": {
+    "source": "~/.cache/uv/archive-v0/Qy5R7ZmhqPE7bglm/mlflow/assistant/skills/searching-mlflow-docs",
+    "status": "rejected",
+    "note": "fetches the public docs site",
+    "files": 1,
+    "sha256": "47e2e5e2d76bf9b46564c39388dfcde7c957f4fa03b7bd5a3997b862e29cd942"
+  },
+  "security-review": {
+    "source": "~/.claude/skills/security-review",
+    "status": "preload",
+    "note": "OWASP, CC BY-SA 4.0",
+    "files": 22,
+    "sha256": "4a30f5d561c1d89d3841baf3216ee0bbff682d3496525176bf688bbf85634767"
+  },
+  "slo-implementation": {
+    "source": "~/.claude/skills/slo-implementation",
+    "status": "preload",
+    "note": "",
+    "files": 2,
+    "sha256": "71b7d9d4fabbbd85bac9a29e8f8a8c2d5b20fb50065e1c3f59726b6d91da3fb4"
+  },
+  "statistical-analysis": {
+    "source": "~/.claude/skills/statistical-analysis",
+    "status": "preload",
+    "note": "",
+    "files": 1,
+    "sha256": "277f41b3b27a069ae93d9b1636260e815fa17407c176e911f4a8b1d2e501eae2"
+  },
+  "stride-analysis-patterns": {
+    "source": "~/.claude/skills/stride-analysis-patterns",
+    "status": "preload",
+    "note": "",
+    "files": 2,
+    "sha256": "3e0ab082d9b2fe7dd6247e6eb60e07b43abb8ab25982a38260ab691aab132a3f"
+  },
+  "threat-mitigation-mapping": {
+    "source": "~/.claude/skills/threat-mitigation-mapping",
+    "status": "preload",
+    "note": "",
+    "files": 2,
+    "sha256": "1b7c297c9a6b2eff77ffc1eb114183e686e869860f4120e334959cd18ee9697f"
+  },
+  "validating-ai-ethics-and-fairness": {
+    "source": "~/.claude/plugins/cache/claude-code-plugins-plus/ai-ethics-validator/1.24.0/skills/validating-ai-ethics-and-fairness",
+    "status": "preload",
+    "note": "MIT; threshold change = H3",
+    "files": 10,
+    "sha256": "ddd38caed91acdd889de1b9c4aefb8ac10908521de8c9ae4388d23aaec42fa65"
+  }
+}

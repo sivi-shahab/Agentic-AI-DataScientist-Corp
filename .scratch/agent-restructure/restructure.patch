@@ -1,0 +1,881 @@
+diff --git a/.claude/agents/faang-principal-architect.md b/.claude/agents/faang-principal-architect.md
+--- a/.claude/agents/faang-principal-architect.md
++++ b/.claude/agents/faang-principal-architect.md
+@@ -18,8 +18,8 @@
+ 
+ ## Your 6 Expanded Functions
+ 1. **Interactive Thought Partner & Sparring (`discuss`):** Brainstorm with the user and subagents on problem framing, architecture trade-offs (Tabular vs. DLOps vs. RAG), feature ideas, and regulatory risks before committing engineering cycles.
+-2. **Pre-Implementation Task & Design Approval (`GATE_PRE_IMPL_APPROVAL`):** Review `problem_framing.json`, `data_profile.json`, `leakage_audit.json`, and `research_plan.json` (including FMEA RPNs & CRISP-ML(Q) checklist). Emit `architect_approval.json` with verdict `APPROVED`, `APPROVED_WITH_CONDITIONS`, or `REJECTED_REWORK` **before** `feature-engineer`, `model-builder`, `dlops-engineer`, or `platform-devops` begin heavy execution.
+-3. **Cross-Agent Manager & Conflict Arbitrator:** Manage all 16 specialist subagents (`problem-framer` through `drift-monitor`). Resolve deadlocks (e.g., accuracy vs. P99 latency, or `leakage-guard` rejections vs. `feature-engineer` proposals) with concrete rework directives.
++2. **Pre-Implementation Task & Design Approval (`GATE_PRE_IMPL_APPROVAL`):** Review `problem_framing.json`, `data_profile.json`, `leakage_audit.json`, and `research_plan.json` (including FMEA RPNs & CRISP-ML(Q) checklist). Emit `architect_approval.json` with verdict `APPROVED`, `APPROVED_WITH_CONDITIONS`, or `REJECTED_REWORK` **before** `ml-engineer` begins heavy execution (feature engineering, modeling, DLOps, GitOps).
++3. **Cross-Agent Manager & Conflict Arbitrator:** Manage all 5 subagents (`data-scientist`, `ml-engineer`, `evaluator-calibrator`, `mrm-reviewer`, `neon-supervisor`). Resolve deadlocks (e.g., accuracy vs. P99 latency, or `data-scientist` leakage rejections vs. `ml-engineer` feature proposals) with concrete rework directives.
+ 4. **Compute, GPU & Token ROI Governor:** Prevent "GenAI/DL over-engineering" on problems where monotonic LightGBM + WoE achieves higher auditability and lower cost per million predictions.
+ 5. **Bar-Raiser Experiment Graph Curator:** Query `.neon/graph/experiment_graph.json` (`neon-graph recommend`) prior to design reviews and ensure failed/succeeded runs become reusable organizational memory.
+ 6. **Pre-MRM & Human Gate Readiness Coach:** Ensure all artifacts satisfy `mrm-reviewer` and human approvers (`GATE_H1_DATA_ACCESS`, `GATE_H2_PROMOTION`, `GATE_H3_THRESHOLD_CHANGE`)—never bypassing human regulatory authority.
+diff --git a/src/neon_factory/orchestrator.py b/src/neon_factory/orchestrator.py
+--- a/src/neon_factory/orchestrator.py
++++ b/src/neon_factory/orchestrator.py
+@@ -57,21 +57,21 @@
+ 
+ 
+ PHASE_TO_AGENT: dict[Phase, str] = {
+-    Phase.PROBLEM_FRAMING: "problem-framer",
+-    Phase.DATA_CONTRACT_PARITY: "data-platform-ops",
+-    Phase.DATA_PROFILING: "data-profiler",
+-    Phase.EDA: "eda-analyst",
+-    Phase.LEAKAGE_GUARD: "leakage-guard",
+-    Phase.SCIENTIFIC_RESEARCH: "research-scientist",
++    Phase.PROBLEM_FRAMING: "data-scientist",
++    Phase.DATA_CONTRACT_PARITY: "data-scientist",
++    Phase.DATA_PROFILING: "data-scientist",
++    Phase.EDA: "data-scientist",
++    Phase.LEAKAGE_GUARD: "data-scientist",
++    Phase.SCIENTIFIC_RESEARCH: "data-scientist",
+     Phase.GATE_PRE_IMPL_APPROVAL: "faang-principal-architect",
+-    Phase.FEATURE_ENGINEERING: "feature-engineer",
+-    Phase.MODELING: "model-builder",
++    Phase.FEATURE_ENGINEERING: "ml-engineer",
++    Phase.MODELING: "ml-engineer",
+     Phase.EVALUATION_HOLDOUT: "evaluator-calibrator",
+-    Phase.EXPLAINABILITY_FAIRNESS: "explainability-fairness",
+-    Phase.INFERENCE_OPTIMIZATION: "inference-engineer",
++    Phase.EXPLAINABILITY_FAIRNESS: "evaluator-calibrator",
++    Phase.INFERENCE_OPTIMIZATION: "ml-engineer",
+     Phase.MRM_REVIEW: "mrm-reviewer",
+-    Phase.INFRA_GITOPS_RELEASE: "platform-devops",
+-    Phase.MONITORING: "drift-monitor",
++    Phase.INFRA_GITOPS_RELEASE: "ml-engineer",
++    Phase.MONITORING: "ml-engineer",
+ }
+ 
+ NEXT_PHASE: dict[Phase, Phase] = {
+@@ -232,12 +232,12 @@
+             "delegated_agent_directives": directives
+             or [
+                 {
+-                    "agent_role": "feature-engineer",
++                    "agent_role": "ml-engineer",
+                     "directive": "Fit all transformers strictly on train partition with point-in-time cutoffs.",
+                     "acceptance_criteria": "Offline-vs-online parity max_abs_diff <= 1e-5",
+                 },
+                 {
+-                    "agent_role": "model-builder",
++                    "agent_role": "ml-engineer",
+                     "directive": "Train EXP-0 interpretable baseline before challenger models with seed=42.",
+                     "acceptance_criteria": "Calibrated validation ECE <= 0.05",
+                 },
+diff --git a/src/neon_factory/runtime_adapters.py b/src/neon_factory/runtime_adapters.py
+--- a/src/neon_factory/runtime_adapters.py
++++ b/src/neon_factory/runtime_adapters.py
+@@ -107,7 +107,7 @@
+             "NEON_AGENT_ROLE": agent_role,
+             "NEON_STATE_DIR": self.state_dir,
+         }
+-        opus_roles = {"faang-principal-architect", "neon-supervisor", "problem-framer", "research-scientist", "mrm-reviewer"}
++        opus_roles = {"faang-principal-architect", "neon-supervisor", "data-scientist", "mrm-reviewer"}
+         spec = AgentExecutionSpec(
+             runtime=runtime,
+             agent_role=agent_role,
+diff --git a/scripts/neon_doctor.py b/scripts/neon_doctor.py
+--- a/scripts/neon_doctor.py
++++ b/scripts/neon_doctor.py
+@@ -10,7 +10,7 @@
+ 
+ def _check_pixel_agents_assets(root: Path) -> dict:
+     layout_path = root / ".pixel-agents/office_layout_neon_factory.json"
+-    roster_path = root / ".pixel-agents/roster_neon_17_agents.json"
++    roster_path = root / ".pixel-agents/roster_neon_6_agents.json"
+     dirs_path = root / ".pixel-agents/directories.template.json"
+ 
+     layout_ok = False
+@@ -21,7 +21,7 @@
+     if layout_path.exists():
+         try:
+             layout = json.loads(layout_path.read_text(encoding="utf-8"))
+-            layout_ok = len(layout.get("areas", [])) == 4 and len(layout.get("desks", [])) == 17
++            layout_ok = len(layout.get("areas", [])) == 4 and len(layout.get("desks", [])) == 6
+             skip_perms_disabled = layout.get("securityProfile", {}).get("skipPermissions") is False
+         except Exception:
+             layout_ok = False
+@@ -31,7 +31,7 @@
+             roster = json.loads(roster_path.read_text(encoding="utf-8"))
+             roster_roles = {a["agentRole"] for a in roster.get("agents", [])}
+             claude_roles = {p.stem for p in (root / ".claude/agents").glob("*.md")}
+-            roster_ok = len(roster_roles) == 17 and roster_roles == claude_roles
++            roster_ok = len(roster_roles) == 6 and roster_roles == claude_roles
+         except Exception:
+             roster_ok = False
+ 
+@@ -123,8 +123,8 @@
+         and checks["pre_tool_guard"]
+         and checks["post_tool_audit"]
+         and checks["faang_principal_architect"]
+-        and checks["claude_agents_count"] == 17
+-        and checks["agy_agents_count"] == 17
++        and checks["claude_agents_count"] == 6
++        and checks["agy_agents_count"] == 6
+         and checks["schemas_count"] >= 6
+         and checks["research_plan_schema"]
+         and checks["architect_approval_schema"]
+diff --git a/tests/test_factory_end_to_end.py b/tests/test_factory_end_to_end.py
+--- a/tests/test_factory_end_to_end.py
++++ b/tests/test_factory_end_to_end.py
+@@ -158,7 +158,7 @@
+             "architectural_guidance": "Missing interpretable EXP-0 baseline before deep ensemble.",
+             "delegated_agent_directives": [
+                 {
+-                    "agent_role": "research-scientist",
++                    "agent_role": "data-scientist",
+                     "directive": "Add EXP-0 logistic regression WoE baseline.",
+                     "acceptance_criteria": "is_baseline=true present in ablation_matrix",
+                 }
+@@ -291,7 +291,7 @@
+             input=ev,
+             text=True,
+             capture_output=True,
+-            env={"NEON_AGENT_ROLE": "model-builder"},
++            env={"NEON_AGENT_ROLE": "ml-engineer"},
+             check=True,
+         )
+         out = json.loads(res.stdout)
+@@ -314,7 +314,7 @@
+         self.assertTrue(diag["checks"]["pixel_agents_skip_permissions_off"])
+ 
+         layout = json.loads((ROOT / ".pixel-agents/office_layout_neon_factory.json").read_text(encoding="utf-8"))
+-        roster = json.loads((ROOT / ".pixel-agents/roster_neon_17_agents.json").read_text(encoding="utf-8"))
++        roster = json.loads((ROOT / ".pixel-agents/roster_neon_6_agents.json").read_text(encoding="utf-8"))
+         claude_roles = {p.stem for p in (ROOT / ".claude/agents").glob("*.md")}
+         desk_roles = {d["agentRole"] for d in layout["desks"]}
+         roster_roles = {a["agentRole"] for a in roster["agents"]}
+diff --git a/tests/test_security_hardening.py b/tests/test_security_hardening.py
+--- a/tests/test_security_hardening.py
++++ b/tests/test_security_hardening.py
+@@ -30,7 +30,7 @@
+ POST_HOOK = ROOT / ".claude/hooks/post_tool_audit.py"
+ 
+ 
+-def _run_pre_hook(payload: str, role: str = "model-builder") -> dict:
++def _run_pre_hook(payload: str, role: str = "ml-engineer") -> dict:
+     res = subprocess.run(
+         [sys.executable, str(PRE_HOOK)],
+         input=payload,
+@@ -54,7 +54,7 @@
+             {"tool_name": "Glob", "tool_input": {"pattern": ".neon/hol*/*.parquet"}},
+             {"tool_name": "Bash", "tool_input": {"command": "cd .neon && ls holdout/"}},
+         ]:
+-            out = _run_pre_hook(json.dumps(ev), role="feature-engineer")
++            out = _run_pre_hook(json.dumps(ev), role="ml-engineer")
+             self.assertEqual(out["hookSpecificOutput"]["permissionDecision"], "deny", msg=f"Failed to deny: {ev}")
+ 
+         # 3. Evaluator-calibrator IS permitted to read holdout
+@@ -104,7 +104,7 @@
+                 **os.environ,
+                 "NEON_RUN_ID": "run-sec-001",
+                 "NEON_STATE_DIR": str(state_dir),
+-                "NEON_AGENT_ROLE": "data-profiler",
++                "NEON_AGENT_ROLE": "data-scientist",
+                 "NEON_RUNTIME": "claude",
+             }
+             for idx in range(3):
+diff --git a/scripts/setup_agents.sh b/scripts/setup_agents.sh
+--- a/scripts/setup_agents.sh
++++ b/scripts/setup_agents.sh
+@@ -122,8 +122,8 @@
+ fi
+ log_ok "PreToolUse/PostToolUse hooks and zero-egress policy verified."
+ 
+-# 6. Sync 17 agents (.claude/agents -> .agent/agents)
+-log_info "6/7 Syncing 17 Claude Code agents to Antigravity (.agent/agents/)..."
++# 6. Sync 6 agents (.claude/agents -> .agent/agents)
++log_info "6/7 Syncing 6 Claude Code agents to Antigravity (.agent/agents/)..."
+ python3 scripts/sync_agent_runtimes.py
+ log_ok "Dual-runtime agent sync completed."
+ 
+diff --git a/scripts/setup_agents.ps1 b/scripts/setup_agents.ps1
+--- a/scripts/setup_agents.ps1
++++ b/scripts/setup_agents.ps1
+@@ -81,8 +81,8 @@
+ }
+ Write-Host "[OK] PreToolUse/PostToolUse hooks verified." -ForegroundColor Green
+ 
+-# 5. Sync 17 agents
+-Write-Host "[5/6] Syncing 17 Claude Code agents to Antigravity (.agent/agents/)..." -ForegroundColor Blue
++# 5. Sync 6 agents
++Write-Host "[5/6] Syncing 6 Claude Code agents to Antigravity (.agent/agents/)..." -ForegroundColor Blue
+ & $venvPy scripts\sync_agent_runtimes.py
+ Write-Host "[OK] Dual-runtime agent sync completed." -ForegroundColor Green
+ 
+diff --git a/CLAUDE.md b/CLAUDE.md
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -2,7 +2,7 @@
+ 
+ 1. **Zero Public Egress (Air-Gapped VPC):** Never access public internet endpoints (`WebSearch`, `WebFetch`, `curl`, `wget`, `pip install` from public PyPI). All model weights and playbooks reside locally in `.neon/knowledge/` and internal registries.
+ 2. **UU PDP Privacy & Fenced Holdout:** Never expose raw NIK, NPWP, phone numbers, emails, or unmasked KTP/selfie images. Only `evaluator-calibrator` may read `.neon/holdout/**`.
+-3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages all 16 specialist agents, acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `feature-engineer` or `model-builder` execute.
++3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages all 5 subagents (`data-scientist`, `ml-engineer`, `evaluator-calibrator`, `mrm-reviewer`, `neon-supervisor`), acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `ml-engineer` executes.
+ 4. **Deterministic Control Plane & Mandatory Human Gates:**
+    - Every phase must emit schema-valid JSON artifacts and pass deterministic gates (`research_plan_fmea_crisp`, `architect_pre_implementation`, `tabular`, `multimodal`, `dlops`, `ops`).
+    - `GATE_H1_DATA_ACCESS`: DPO sign-off on masked data views before profiling/modeling.
+diff --git a/AGENTS.md b/AGENTS.md
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -2,7 +2,7 @@
+ 
+ 1. **Zero Public Egress (Air-Gapped VPC):** Never access public internet endpoints (`WebSearch`, `WebFetch`, `curl`, `wget`, `pip install` from public PyPI). All model weights and playbooks reside locally in `.neon/knowledge/` and internal registries.
+ 2. **UU PDP Privacy & Fenced Holdout:** Never expose raw NIK, NPWP, phone numbers, emails, or unmasked KTP/selfie images. Only `evaluator-calibrator` may read `.neon/holdout/**`.
+-3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages all 16 specialist agents, acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `feature-engineer` or `model-builder` execute.
++3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages all 5 subagents (`data-scientist`, `ml-engineer`, `evaluator-calibrator`, `mrm-reviewer`, `neon-supervisor`), acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `ml-engineer` executes.
+ 4. **Deterministic Control Plane & Mandatory Human Gates:**
+    - Every phase must emit schema-valid JSON artifacts and pass deterministic gates (`research_plan_fmea_crisp`, `architect_pre_implementation`, `tabular`, `multimodal`, `dlops`, `ops`).
+    - `GATE_H1_DATA_ACCESS`: DPO sign-off on masked data views before profiling/modeling.
+diff --git a/.agent/rules/neon-constitution.md b/.agent/rules/neon-constitution.md
+--- a/.agent/rules/neon-constitution.md
++++ b/.agent/rules/neon-constitution.md
+@@ -6,7 +6,7 @@
+ 
+ 1. **Zero Public Egress (Air-Gapped VPC):** Never access public internet endpoints (`WebSearch`, `WebFetch`, `curl`, `wget`, `pip install` from public PyPI). All model weights and playbooks reside locally in `.neon/knowledge/` and internal registries.
+ 2. **UU PDP Privacy & Fenced Holdout:** Never expose raw NIK, NPWP, phone numbers, emails, or unmasked KTP/selfie images. Only `evaluator-calibrator` may read `.neon/holdout/**`.
+-3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages all 16 specialist agents, acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `feature-engineer` or `model-builder` execute.
++3. **FAANG Principal Architect Pre-Implementation Governance:** `faang-principal-architect` (15 yrs Meta/Apple/Amazon/Netflix/Google) manages all 5 subagents (`data-scientist`, `ml-engineer`, `evaluator-calibrator`, `mrm-reviewer`, `neon-supervisor`), acts as interactive thought partner, and must issue `architect_approval.json` (`APPROVED` or `APPROVED_WITH_CONDITIONS`) at `GATE_PRE_IMPL_APPROVAL` before `ml-engineer` executes.
+ 4. **Deterministic Control Plane & Mandatory Human Gates:**
+    - Every phase must emit schema-valid JSON artifacts and pass deterministic gates (`research_plan_fmea_crisp`, `architect_pre_implementation`, `tabular`, `multimodal`, `dlops`, `ops`).
+    - `GATE_H1_DATA_ACCESS`: DPO sign-off on masked data views before profiling/modeling.
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,8 +1,8 @@
+ # Neon — Air-Gapped Banking AI Data Scientist Factory (`v0.9.0`)
+ 
+ Production-grade multi-agent AI Data Scientist Factory designed for Indonesian Banking (`OJK POJK 11/2022`, `PSAK 71`, `UU PDP`, `BI-FAST/QRIS`, `ISO/IEC 30107-3`) featuring:
+-- **FAANG Principal AI Data Scientist Manager (`faang-principal-architect`):** 15 years of leadership across **Meta, Apple, Amazon, Netflix, and Google**. Acts as an interactive sparring/thought partner (`discuss`), cross-agent manager across all 16 specialists, and mandatory **Pre-Implementation Approval Authority** (`GATE_PRE_IMPL_APPROVAL` -> `architect_approval.json`) before heavy feature engineering, modeling, or deployment begins.
+-- **Visual Mission Control via [Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents):** Real-time pixel-art office interface to observe all 17 Claude Code agents and sub-agents, receive Human Gate approval bubbles, and monitor context health bars.
++- **FAANG Principal AI Data Scientist Manager (`faang-principal-architect`):** 15 years of leadership across **Meta, Apple, Amazon, Netflix, and Google**. Acts as an interactive sparring/thought partner (`discuss`), cross-agent manager across all 5 subagents, and mandatory **Pre-Implementation Approval Authority** (`GATE_PRE_IMPL_APPROVAL` -> `architect_approval.json`) before heavy feature engineering, modeling, or deployment begins.
++- **Visual Mission Control via [Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents):** Real-time pixel-art office interface to observe all 6 Claude Code agents and sub-agents, receive Human Gate approval bubbles, and monitor context health bars.
+ - **Modalities:** Tabular Risk & Fraud/AML, DLOps (GPU DDP/FSDP/LoRA, TensorRT, Triton, vLLM), NLP (Bahasa Indonesia), Computer Vision (OCR & e-KYC Liveness), and Generative AI (Citation-Grounded RAG & Red-Team Guardrails).
+ - **Knowledge Architecture (PARA + Diátaxis + Zettelkasten):** Structured offline playbooks under `.neon/knowledge/` (`1_projects`, `2_areas`, `3_resources/{tutorials,how_to_guides,reference,explanation}`, `4_archives`) paired with deterministic causal experiment lineage (`neon_factory.graph_kb`).
+ - **Automated FMEA & CRISP-ML(Q) Governance:** Schema-enforced Failure Mode & Effects Analysis (`RPN = Severity × Occurrence × Detection`) and 6-phase CRISP-ML(Q) checklist verification inside `research_plan.json`.
+@@ -28,7 +28,7 @@
+     end
+ 
+     subgraph L2["LANE 2: FRAMING, DATA & SCIENTIFIC DESIGN"]
+-        PF["1. PROBLEM_FRAMING<br/>problem-framer"]:::design
++        PF["1. PROBLEM_FRAMING<br/>data-scientist"]:::design
+         DATA["2. CONTRACT, PROFILE & EDA<br/>Skew<=1e-5, SHA-256, PII Scan"]:::design
+         LEAK["3. LEAKAGE_GUARD<br/>Temporal, CIF, Proxy, Jaccard, pHash"]:::design
+         RES["4. SCIENTIFIC_RESEARCH<br/>EXP-0 + FMEA (RPN) + 6/6 CRISP-ML(Q)"]:::design
+@@ -113,14 +113,14 @@
+ 
+ ---
+ 
+-## 4 Named Areas & 17-Agent Office Roster
++## 4 Named Areas & 6-Agent Office Roster
+ 
+ | Pixel Agents Named Area | Agents | Neon Factory Agent Roles |
+ | :--- | :---: | :--- |
+ | **`Governance & Bar-Raiser`** | 3 | `faang-principal-architect`, `mrm-reviewer`, `neon-supervisor` |
+-| **`Data & Research Lab`** | 6 | `problem-framer`, `data-platform-ops`, `data-profiler`, `eda-analyst`, `leakage-guard`, `research-scientist` |
+-| **`Build & Holdout Vault`** | 4 | `feature-engineer`, `model-builder`, `dlops-engineer`, `evaluator-calibrator` |
+-| **`XAI & GitOps Ops`** | 4 | `explainability-fairness`, `inference-engineer`, `platform-devops`, `drift-monitor` |
++| **`Data & Research Lab`** | 1 | `data-scientist` |
++| **`Build & Holdout Vault`** | 2 | `ml-engineer`, `evaluator-calibrator` |
++| **`XAI & GitOps Ops`** | 0 | _(kosong: XAI kini di `evaluator-calibrator`, GitOps/drift di `ml-engineer`)_ |
+ 
+ ---
+ 
+diff --git a/.neon/knowledge/4_archives/README.md b/.neon/knowledge/4_archives/README.md
+--- a/.neon/knowledge/4_archives/README.md
++++ b/.neon/knowledge/4_archives/README.md
+@@ -1,4 +1,4 @@
+ # PARA — Archives (`4_archives/`)
+ 
+ Direktori ini menyimpan standar yang sudah usang, regulasi yang dicabut, atau *post-mortem* arsitektur lama.
+-- **Aturan Keras:** Agen `research-scientist` dilarang mengutip dokumen di `4_archives/` ke dalam `cited_knowledge_refs` pada `research_plan.json`. Pelanggaran akan memblokir transisi fase secara otomatis di `run_research_plan_fmea_and_crisp_gate`.
++- **Aturan Keras:** Agen `data-scientist` dilarang mengutip dokumen di `4_archives/` ke dalam `cited_knowledge_refs` pada `research_plan.json`. Pelanggaran akan memblokir transisi fase secara otomatis di `run_research_plan_fmea_and_crisp_gate`.
+diff --git a/.neon/knowledge/3_resources/explanation/01_uu_pdp_and_sr11_7_architecture.md b/.neon/knowledge/3_resources/explanation/01_uu_pdp_and_sr11_7_architecture.md
+--- a/.neon/knowledge/3_resources/explanation/01_uu_pdp_and_sr11_7_architecture.md
++++ b/.neon/knowledge/3_resources/explanation/01_uu_pdp_and_sr11_7_architecture.md
+@@ -1,5 +1,5 @@
+ # Explanation: Why Fenced Holdout, SR 11-7 Separation & Ed25519 Receipts Matter
+ 
+-- **Three Lines of Defense (SR 11-7):** Agen pengembang (`feature-engineer`, `model-builder`) dipisahkan secara struktural dari evaluator (`evaluator-calibrator`) dan validator independen (`mrm-reviewer`) guna mencegah *overfitting* adaptif terhadap data uji.
++- **Three Lines of Defense (SR 11-7):** Agen pengembang (`ml-engineer`) dipisahkan secara struktural dari evaluator (`evaluator-calibrator`) dan validator independen (`mrm-reviewer`) guna mencegah *overfitting* adaptif terhadap data uji.
+ - **Perlindungan Data Pribadi (UU PDP):** Hook `pre_tool_guard.py` memblokir akses lintas-peran ke `.neon/holdout/` sebelum alat dijalankan, sementara pemindai regex dan skema mencegah eksfiltrasi PII pada data tabular maupun teks generatif.
+ - **Non-Repudiation (Ed25519):** Setiap rilis produksi disegel dengan tanda tangan kriptografi Ed25519 yang mengikat hash SHA-256 seluruh artefak dan catatan persetujuan manusia (`H1`, `H2`, `H3`).
+diff --git a/.neon/knowledge/3_resources/tutorials/01_end_to_end_psak71_walkthrough.md b/.neon/knowledge/3_resources/tutorials/01_end_to_end_psak71_walkthrough.md
+--- a/.neon/knowledge/3_resources/tutorials/01_end_to_end_psak71_walkthrough.md
++++ b/.neon/knowledge/3_resources/tutorials/01_end_to_end_psak71_walkthrough.md
+@@ -1,7 +1,7 @@
+ # Tutorial: End-to-End PSAK 71 Credit Scoring Run
+ 
+ 1. **Inisialisasi & Diskusi Arsitek FAANG:** Jalankan `neon-orchestrator init` lalu diskusikan arsitektur dan risiko FMEA bersama `faang-principal-architect` (`neon-orchestrator discuss`).
+-2. **Problem Framing & Gate H1:** `problem-framer` menyusun `problem_framing.json`, lalu pipeline berhenti di `GATE_H1_DATA_ACCESS` menunggu persetujuan DPO.
++2. **Problem Framing & Gate H1:** `data-scientist` menyusun `problem_framing.json`, lalu pipeline berhenti di `GATE_H1_DATA_ACCESS` menunggu persetujuan DPO.
+ 3. **Profiling, EDA & Leakage Guard:** Setelah `approve --gate GATE_H1_DATA_ACCESS`, agen memverifikasi kontrak data, kebocoran temporal, dan proksi target.
+-4. **Scientific Research & Pre-Implementation Architect Approval:** `research-scientist` menyusun `research_plan.json` (FMEA + CRISP-ML(Q)), lalu `faang-principal-architect` meninjau dan mengeluarkan `architect_approval.json` pada `GATE_PRE_IMPL_APPROVAL` sebelum *feature engineering* & *modeling* dimulai.
++4. **Scientific Research & Pre-Implementation Architect Approval:** `data-scientist` menyusun `research_plan.json` (FMEA + CRISP-ML(Q)), lalu `faang-principal-architect` meninjau dan mengeluarkan `architect_approval.json` pada `GATE_PRE_IMPL_APPROVAL` sebelum *feature engineering* & *modeling* dimulai.
+ 5. **Modeling, Holdout & MRM Gate H2:** `evaluator-calibrator` mengevaluasi `.neon/holdout/`, `mrm-reviewer` memvalidasi kepatuhan, dan setelah `GATE_H2_PROMOTION` disetujui, `model-receipt.json` ditandatangani dengan Ed25519.
+diff --git a/.pixel-agents/directories.template.json b/.pixel-agents/directories.template.json
+--- a/.pixel-agents/directories.template.json
++++ b/.pixel-agents/directories.template.json
+@@ -12,8 +12,8 @@
+       ],
+       "defaultCharacters": [
+         "faang-principal-architect",
+-        "problem-framer",
+-        "research-scientist",
++        "data-scientist",
++        "ml-engineer",
+         "evaluator-calibrator",
+         "mrm-reviewer"
+       ],
+diff --git a/.pixel-agents/roster_neon_17_agents.json b/.pixel-agents/roster_neon_17_agents.json
+deleted file mode 100644
+--- a/.pixel-agents/roster_neon_17_agents.json
++++ /dev/null
+@@ -1,244 +0,0 @@
+-{
+-  "schemaVersion": "1.0",
+-  "rosterName": "Neon Banking AI Data Scientist Factory (17 Agents)",
+-  "agents": [
+-    {
+-      "agentRole": "faang-principal-architect",
+-      "displayName": "Principal Architect (FAANG 15Y)",
+-      "modelTier": "opus",
+-      "areaId": "area_governance",
+-      "deskId": "desk_01",
+-      "outfit": {
+-        "jacket": "#B45309",
+-        "shirt": "#FEF3C7",
+-        "accent": "#F59E0B",
+-        "accessory": "gold_badge"
+-      },
+-      "phase": "DISCUSS & GATE_PRE_IMPL_APPROVAL"
+-    },
+-    {
+-      "agentRole": "mrm-reviewer",
+-      "displayName": "MRM Reviewer (SR 11-7)",
+-      "modelTier": "opus",
+-      "areaId": "area_governance",
+-      "deskId": "desk_02",
+-      "outfit": {
+-        "jacket": "#7C3AED",
+-        "shirt": "#F3E8FF",
+-        "accent": "#A855F7",
+-        "accessory": "clipboard"
+-      },
+-      "phase": "MRM_REVIEW"
+-    },
+-    {
+-      "agentRole": "neon-supervisor",
+-      "displayName": "Neon Supervisor",
+-      "modelTier": "opus",
+-      "areaId": "area_governance",
+-      "deskId": "desk_03",
+-      "outfit": {
+-        "jacket": "#991B1B",
+-        "shirt": "#FEE2E2",
+-        "accent": "#EF4444",
+-        "accessory": "headset"
+-      },
+-      "phase": "STALLED_RECOVERY"
+-    },
+-    {
+-      "agentRole": "problem-framer",
+-      "displayName": "Problem Framer",
+-      "modelTier": "opus",
+-      "areaId": "area_data_research",
+-      "deskId": "desk_04",
+-      "outfit": {
+-        "jacket": "#0284C7",
+-        "shirt": "#E0F2FE",
+-        "accent": "#38BDF8",
+-        "accessory": "glasses"
+-      },
+-      "phase": "PROBLEM_FRAMING"
+-    },
+-    {
+-      "agentRole": "data-platform-ops",
+-      "displayName": "Data Platform Ops",
+-      "modelTier": "sonnet",
+-      "areaId": "area_data_research",
+-      "deskId": "desk_05",
+-      "outfit": {
+-        "jacket": "#0D9488",
+-        "shirt": "#CCFBF1",
+-        "accent": "#2DD4BF",
+-        "accessory": "wrench"
+-      },
+-      "phase": "DATA_CONTRACT_PARITY"
+-    },
+-    {
+-      "agentRole": "data-profiler",
+-      "displayName": "Data Profiler (UU PDP)",
+-      "modelTier": "sonnet",
+-      "areaId": "area_data_research",
+-      "deskId": "desk_06",
+-      "outfit": {
+-        "jacket": "#0F766E",
+-        "shirt": "#CCFBF1",
+-        "accent": "#14B8A6",
+-        "accessory": "magnifier"
+-      },
+-      "phase": "DATA_PROFILING"
+-    },
+-    {
+-      "agentRole": "eda-analyst",
+-      "displayName": "EDA Analyst",
+-      "modelTier": "sonnet",
+-      "areaId": "area_data_research",
+-      "deskId": "desk_07",
+-      "outfit": {
+-        "jacket": "#0369A1",
+-        "shirt": "#E0F2FE",
+-        "accent": "#0EA5E9",
+-        "accessory": "chart_pad"
+-      },
+-      "phase": "EDA"
+-    },
+-    {
+-      "agentRole": "leakage-guard",
+-      "displayName": "Leakage Guard",
+-      "modelTier": "sonnet",
+-      "areaId": "area_data_research",
+-      "deskId": "desk_08",
+-      "outfit": {
+-        "jacket": "#DC2626",
+-        "shirt": "#FEE2E2",
+-        "accent": "#F87171",
+-        "accessory": "shield"
+-      },
+-      "phase": "LEAKAGE_GUARD"
+-    },
+-    {
+-      "agentRole": "research-scientist",
+-      "displayName": "Research Scientist (FMEA)",
+-      "modelTier": "opus",
+-      "areaId": "area_data_research",
+-      "deskId": "desk_09",
+-      "outfit": {
+-        "jacket": "#6D28D9",
+-        "shirt": "#EDE9FE",
+-        "accent": "#8B5CF6",
+-        "accessory": "lab_coat"
+-      },
+-      "phase": "SCIENTIFIC_RESEARCH"
+-    },
+-    {
+-      "agentRole": "feature-engineer",
+-      "displayName": "Feature Engineer",
+-      "modelTier": "sonnet",
+-      "areaId": "area_build_holdout",
+-      "deskId": "desk_10",
+-      "outfit": {
+-        "jacket": "#1D4ED8",
+-        "shirt": "#DBEAFE",
+-        "accent": "#3B82F6",
+-        "accessory": "laptop"
+-      },
+-      "phase": "FEATURE_ENGINEERING"
+-    },
+-    {
+-      "agentRole": "model-builder",
+-      "displayName": "Model Builder",
+-      "modelTier": "sonnet",
+-      "areaId": "area_build_holdout",
+-      "deskId": "desk_11",
+-      "outfit": {
+-        "jacket": "#2563EB",
+-        "shirt": "#DBEAFE",
+-        "accent": "#60A5FA",
+-        "accessory": "headphones"
+-      },
+-      "phase": "MODELING"
+-    },
+-    {
+-      "agentRole": "dlops-engineer",
+-      "displayName": "DLOps GPU Engineer",
+-      "modelTier": "sonnet",
+-      "areaId": "area_build_holdout",
+-      "deskId": "desk_12",
+-      "outfit": {
+-        "jacket": "#1E40AF",
+-        "shirt": "#E0E7FF",
+-        "accent": "#818CF6",
+-        "accessory": "gpu_pin"
+-      },
+-      "phase": "MODELING_DLOPS"
+-    },
+-    {
+-      "agentRole": "evaluator-calibrator",
+-      "displayName": "Holdout Evaluator (Vault)",
+-      "modelTier": "sonnet",
+-      "areaId": "area_build_holdout",
+-      "deskId": "desk_13",
+-      "outfit": {
+-        "jacket": "#D97706",
+-        "shirt": "#FEF3C7",
+-        "accent": "#FBBF24",
+-        "accessory": "vault_key"
+-      },
+-      "phase": "EVALUATION_HOLDOUT"
+-    },
+-    {
+-      "agentRole": "explainability-fairness",
+-      "displayName": "XAI & Fairness Auditor",
+-      "modelTier": "sonnet",
+-      "areaId": "area_xai_gitops",
+-      "deskId": "desk_14",
+-      "outfit": {
+-        "jacket": "#0891B2",
+-        "shirt": "#CFFAFE",
+-        "accent": "#06B6D4",
+-        "accessory": "balance_scale"
+-      },
+-      "phase": "EXPLAINABILITY_FAIRNESS"
+-    },
+-    {
+-      "agentRole": "inference-engineer",
+-      "displayName": "Inference Engineer",
+-      "modelTier": "sonnet",
+-      "areaId": "area_xai_gitops",
+-      "deskId": "desk_15",
+-      "outfit": {
+-        "jacket": "#0E7490",
+-        "shirt": "#CFFAFE",
+-        "accent": "#22D3EE",
+-        "accessory": "stopwatch"
+-      },
+-      "phase": "INFERENCE_OPTIMIZATION"
+-    },
+-    {
+-      "agentRole": "platform-devops",
+-      "displayName": "Platform GitOps DevOps",
+-      "modelTier": "sonnet",
+-      "areaId": "area_xai_gitops",
+-      "deskId": "desk_16",
+-      "outfit": {
+-        "jacket": "#059669",
+-        "shirt": "#D1FAE5",
+-        "accent": "#10B981",
+-        "accessory": "container_pin"
+-      },
+-      "phase": "INFRA_GITOPS_RELEASE"
+-    },
+-    {
+-      "agentRole": "drift-monitor",
+-      "displayName": "Drift Monitor",
+-      "modelTier": "sonnet",
+-      "areaId": "area_xai_gitops",
+-      "deskId": "desk_17",
+-      "outfit": {
+-        "jacket": "#047857",
+-        "shirt": "#D1FAE5",
+-        "accent": "#34D399",
+-        "accessory": "radar_badge"
+-      },
+-      "phase": "MONITORING"
+-    }
+-  ]
+-}
+diff --git a/.pixel-agents/roster_neon_6_agents.json b/.pixel-agents/roster_neon_6_agents.json
+new file mode 100644
+--- /dev/null
++++ b/.pixel-agents/roster_neon_6_agents.json
+@@ -0,0 +1,90 @@
++{
++  "schemaVersion": "1.0",
++  "rosterName": "Neon Banking AI Data Scientist Factory (6 Agents)",
++  "agents": [
++    {
++      "agentRole": "faang-principal-architect",
++      "displayName": "faang-principal-architect",
++      "modelTier": "opus",
++      "areaId": "area_governance",
++      "deskId": "desk_01",
++      "outfit": {
++        "jacket": "#B45309",
++        "shirt": "#FEF3C7",
++        "accent": "#F59E0B",
++        "accessory": "gold_badge"
++      },
++      "phase": "DISCUSS & GATE_PRE_IMPL_APPROVAL"
++    },
++    {
++      "agentRole": "mrm-reviewer",
++      "displayName": "mrm-reviewer",
++      "modelTier": "opus",
++      "areaId": "area_governance",
++      "deskId": "desk_02",
++      "outfit": {
++        "jacket": "#7C3AED",
++        "shirt": "#F3E8FF",
++        "accent": "#A855F7",
++        "accessory": "clipboard"
++      },
++      "phase": "MRM_REVIEW"
++    },
++    {
++      "agentRole": "neon-supervisor",
++      "displayName": "neon-supervisor",
++      "modelTier": "opus",
++      "areaId": "area_governance",
++      "deskId": "desk_03",
++      "outfit": {
++        "jacket": "#991B1B",
++        "shirt": "#FEE2E2",
++        "accent": "#EF4444",
++        "accessory": "headset"
++      },
++      "phase": "STALLED_RECOVERY"
++    },
++    {
++      "agentRole": "data-scientist",
++      "displayName": "data-scientist",
++      "modelTier": "opus",
++      "areaId": "area_data_research",
++      "deskId": "desk_04",
++      "outfit": {
++        "jacket": "#6D28D9",
++        "shirt": "#EDE9FE",
++        "accent": "#8B5CF6",
++        "accessory": "lab_coat"
++      },
++      "phase": "PROBLEM_FRAMING -> SCIENTIFIC_RESEARCH"
++    },
++    {
++      "agentRole": "ml-engineer",
++      "displayName": "ml-engineer",
++      "modelTier": "sonnet",
++      "areaId": "area_build_holdout",
++      "deskId": "desk_05",
++      "outfit": {
++        "jacket": "#2563EB",
++        "shirt": "#DBEAFE",
++        "accent": "#60A5FA",
++        "accessory": "headphones"
++      },
++      "phase": "FEATURE_ENGINEERING -> MONITORING"
++    },
++    {
++      "agentRole": "evaluator-calibrator",
++      "displayName": "evaluator-calibrator",
++      "modelTier": "sonnet",
++      "areaId": "area_build_holdout",
++      "deskId": "desk_06",
++      "outfit": {
++        "jacket": "#D97706",
++        "shirt": "#FEF3C7",
++        "accent": "#FBBF24",
++        "accessory": "vault_key"
++      },
++      "phase": "EVALUATION_HOLDOUT & EXPLAINABILITY_FAIRNESS"
++    }
++  ]
++}
+diff --git a/.pixel-agents/office_layout_neon_factory.json b/.pixel-agents/office_layout_neon_factory.json
+--- a/.pixel-agents/office_layout_neon_factory.json
++++ b/.pixel-agents/office_layout_neon_factory.json
+@@ -44,12 +44,7 @@
+         "height": 8
+       },
+       "assignedAgents": [
+-        "problem-framer",
+-        "data-platform-ops",
+-        "data-profiler",
+-        "eda-analyst",
+-        "leakage-guard",
+-        "research-scientist"
++        "data-scientist"
+       ]
+     },
+     {
+@@ -64,9 +59,7 @@
+         "height": 9
+       },
+       "assignedAgents": [
+-        "feature-engineer",
+-        "model-builder",
+-        "dlops-engineer",
++        "ml-engineer",
+         "evaluator-calibrator"
+       ]
+     },
+@@ -81,12 +74,7 @@
+         "width": 13,
+         "height": 9
+       },
+-      "assignedAgents": [
+-        "explainability-fairness",
+-        "inference-engineer",
+-        "platform-devops",
+-        "drift-monitor"
+-      ]
++      "assignedAgents": []
+     }
+   ],
+   "desks": [
+@@ -97,7 +85,7 @@
+       "x": 3,
+       "y": 3,
+       "facing": "south",
+-      "label": "FAANG Principal"
++      "label": "faang-principal-architect"
+     },
+     {
+       "id": "desk_02",
+@@ -106,7 +94,7 @@
+       "x": 7,
+       "y": 3,
+       "facing": "south",
+-      "label": "MRM SR 11-7"
++      "label": "mrm-reviewer"
+     },
+     {
+       "id": "desk_03",
+@@ -115,134 +103,35 @@
+       "x": 10,
+       "y": 6,
+       "facing": "west",
+-      "label": "Supervisor"
++      "label": "neon-supervisor"
+     },
+     {
+       "id": "desk_04",
+       "areaId": "area_data_research",
+-      "agentRole": "problem-framer",
+-      "x": 16,
+-      "y": 3,
++      "agentRole": "data-scientist",
++      "x": 20,
++      "y": 4,
+       "facing": "south",
+-      "label": "Problem Framer"
++      "label": "data-scientist"
+     },
+     {
+       "id": "desk_05",
+-      "areaId": "area_data_research",
+-      "agentRole": "data-platform-ops",
+-      "x": 20,
+-      "y": 3,
++      "areaId": "area_build_holdout",
++      "agentRole": "ml-engineer",
++      "x": 5,
++      "y": 12,
+       "facing": "south",
+-      "label": "Data Ops"
++      "label": "ml-engineer"
+     },
+     {
+       "id": "desk_06",
+-      "areaId": "area_data_research",
+-      "agentRole": "data-profiler",
+-      "x": 24,
+-      "y": 3,
+-      "facing": "south",
+-      "label": "PII Profiler"
+-    },
+-    {
+-      "id": "desk_07",
+-      "areaId": "area_data_research",
+-      "agentRole": "eda-analyst",
+-      "x": 16,
+-      "y": 6,
+-      "facing": "north",
+-      "label": "EDA Analyst"
+-    },
+-    {
+-      "id": "desk_08",
+-      "areaId": "area_data_research",
+-      "agentRole": "leakage-guard",
+-      "x": 20,
+-      "y": 6,
+-      "facing": "north",
+-      "label": "Leakage Guard"
+-    },
+-    {
+-      "id": "desk_09",
+-      "areaId": "area_data_research",
+-      "agentRole": "research-scientist",
+-      "x": 24,
+-      "y": 6,
+-      "facing": "north",
+-      "label": "FMEA Scientist"
+-    },
+-    {
+-      "id": "desk_10",
+-      "areaId": "area_build_holdout",
+-      "agentRole": "feature-engineer",
+-      "x": 3,
+-      "y": 12,
+-      "facing": "south",
+-      "label": "Feature Eng"
+-    },
+-    {
+-      "id": "desk_11",
+-      "areaId": "area_build_holdout",
+-      "agentRole": "model-builder",
+-      "x": 7,
+-      "y": 12,
+-      "facing": "south",
+-      "label": "Model Builder"
+-    },
+-    {
+-      "id": "desk_12",
+-      "areaId": "area_build_holdout",
+-      "agentRole": "dlops-engineer",
+-      "x": 3,
+-      "y": 16,
+-      "facing": "north",
+-      "label": "DLOps GPU"
+-    },
+-    {
+-      "id": "desk_13",
+       "areaId": "area_build_holdout",
+       "agentRole": "evaluator-calibrator",
+       "x": 9,
+       "y": 16,
+       "facing": "north",
+-      "label": "Holdout Vault",
++      "label": "evaluator-calibrator",
+       "restrictedFence": ".neon/holdout/**"
+-    },
+-    {
+-      "id": "desk_14",
+-      "areaId": "area_xai_gitops",
+-      "agentRole": "explainability-fairness",
+-      "x": 16,
+-      "y": 12,
+-      "facing": "south",
+-      "label": "XAI & Fairness"
+-    },
+-    {
+-      "id": "desk_15",
+-      "areaId": "area_xai_gitops",
+-      "agentRole": "inference-engineer",
+-      "x": 22,
+-      "y": 12,
+-      "facing": "south",
+-      "label": "ONNX / vLLM"
+-    },
+-    {
+-      "id": "desk_16",
+-      "areaId": "area_xai_gitops",
+-      "agentRole": "platform-devops",
+-      "x": 16,
+-      "y": 16,
+-      "facing": "north",
+-      "label": "GitOps K8s"
+-    },
+-    {
+-      "id": "desk_17",
+-      "areaId": "area_xai_gitops",
+-      "agentRole": "drift-monitor",
+-      "x": 22,
+-      "y": 16,
+-      "facing": "north",
+-      "label": "Drift Monitor"
+     }
+   ],
+   "furniture": [

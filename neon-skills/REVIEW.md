@@ -1,0 +1,108 @@
+# Daftar Review Skill Agent
+
+**Dibuat:** 2026-12-12 · **Status:** MENUNGGU REVIEW. Belum ada skill yang terpasang ke agent.
+**Cara pakai:** centang `[x]` untuk skill yang disetujui, atau tulis alasan penolakan di kolom Keputusan. Setelah review selesai:
+1. Sesuaikan `neon-skills/skills_catalog.py`.
+2. Jalankan `python3 neon-skills/vendor_skills.py lock`.
+3. Jalankan `bash .scratch/agent-skills/apply.sh`.
+
+**Lokasi file skill:**
+- in-house: `neon-skills/inhouse/<nama>/SKILL.md`
+- upstream: `neon-skills/vendor/<nama>/SKILL.md`
+
+**Kolom Install:**
+- `SKILL.md` = hanya file itu yang dipasang.
+- `folder` = seluruh isi folder dipasang.
+
+**Prioritas review:**
+- **P1:** skill in-house. Isinya aturan factory kita sendiri, jadi perlu dicek oleh pemilik proses.
+- **P2:** skill upstream yang ada catatan risikonya.
+- **P3:** sisanya.
+
+---
+
+## A. Skill yang dibutuhkan per agent dan tugas (30 skill)
+
+### 1. `faang-principal-architect`: ±805 baris konteks
+| ✓ | Tugas | Skill | Sumber | Baris | Install | Catatan review | Prioritas | Keputusan |
+|---|---|---|---|---|---|---|---|---|
+| [ ] | `GATE_PRE_IMPL_APPROVAL` | `architect-review` | sudah di repo | – | – | Sudah ada, tidak berubah | – | |
+| [ ] | ADR / keputusan desain | `architecture-decision-records` | komunitas | 441 | SKILL.md | Ada blok `brew install adr-tools` (L374-394) yang harus diabaikan. Paling besar di agent ini | P3 | |
+| [ ] | IT Product Manager | `product-capability` | ECC | 142 | SKILL.md | Merujuk template dan skill ECC lain yang tidak ada di repo | P3 | |
+| [ ] | AI Security | `stride-analysis-patterns` | komunitas | 66 | SKILL.md | Bersih | P3 | |
+| [ ] | AI Security | `threat-mitigation-mapping` | komunitas | 82 | SKILL.md | Bersih | P3 | |
+| [ ] | AI Security | `attack-tree-construction` | komunitas | 74 | folder | Bersih. Contohnya account takeover, jadi attack tree khusus AI/ML belum ada | P3 | |
+
+### 2. `data-scientist`: ±617 baris
+| ✓ | Tugas | Skill | Sumber | Baris | Install | Catatan review | Prioritas | Keputusan |
+|---|---|---|---|---|---|---|---|---|
+| [ ] | `PROBLEM_FRAMING` + `DATA_PROFILING` | **`neon-pii-uupdp`** | in-house | 47 | folder | Cek aturan masking per kolom, HMAC key di vault, dan pasal UU PDP 4(2). **Perlu review DPO** | **P1** | |
+| [ ] | `DATA_CONTRACT_PARITY` | `data-quality-frameworks` | komunitas | 138 | SKILL.md | `pip install great_expectations` (pakai mirror internal); L85-120 rusak | P2 | |
+| [ ] | Lineage | `data-lineage-tracking` | plugin privacy, Apache-2.0 | 145 | folder | Bersih; framing GDPR | P3 | |
+| [ ] | `EDA` + `SCIENTIFIC_RESEARCH` | `statistical-analysis` | komunitas | 245 | SKILL.md | Bersih | P3 | |
+| [ ] | `LEAKAGE_GUARD` + `FEATURE_LEAKAGE_RECHECK` | **`neon-leakage-oot`** | in-house | 42 | folder | Cek jendela split, aturan isolasi `cif_hash`, daftar jebakan SLIK/restrukturisasi | **P1** | |
+
+### 3. `ml-engineer`: ±1.231 baris (paling besar)
+| ✓ | Tugas | Skill | Sumber | Baris | Install | Catatan review | Prioritas | Keputusan |
+|---|---|---|---|---|---|---|---|---|
+| [ ] | `FEATURE_ENGINEERING` + `MODELING` + `INFERENCE_OPTIMIZATION` | **`neon-mlops`** | in-house | 55 | folder | Cek tahapan registry ↔ gate, format model tanpa pickle, dan alur rilis GitOps | **P1** | |
+| [ ] | `MODELING` (setup MLflow) | `mlflow-onboarding` | MLflow resmi, Apache-2.0 | 262 | SKILL.md | `autolog()` memakai pickle, jadi wajib `log_models=False` (sudah diatur di `neon-mlops`). Ada URL docs dan blok Databricks | P2 | |
+| [ ] | Orkestrasi pipeline fitur | `airflow-dag-patterns` | komunitas | 115 | SKILL.md | Contoh `email_on_failure`. File referensinya (tidak dipasang) memakai S3/HTTP | P3 | |
+| [ ] | `INFRA_GITOPS_RELEASE` | `deployment-pipeline-design` | komunitas | 106 | SKILL.md | **SKILL.md menyebut auto-rollback (L30, L41)**, yang bertentangan dengan H2 | P2 | |
+| [ ] | `INFRA_GITOPS_RELEASE` | `helm-chart-scaffolding` | komunitas | 68 | SKILL.md | `helm dependency update`; hanya `lint`/`template` yang boleh dipakai | P2 | |
+| [ ] | `INFRA_GITOPS_RELEASE` | `k8s-security-policies` | komunitas | 347 | SKILL.md | Deskripsinya menyebut PSP yang sudah usang; isinya memakai PSS | P3 | |
+| [ ] | CI test | `python-testing-patterns` | komunitas | 278 | SKILL.md | `pip install pytest-cov`, `freezegun` (pakai mirror internal) | P3 | |
+
+### 4. `evaluator-calibrator`: ±894 baris
+| ✓ | Tugas | Skill | Sumber | Baris | Install | Catatan review | Prioritas | Keputusan |
+|---|---|---|---|---|---|---|---|---|
+| [ ] | `EVALUATION_HOLDOUT` | `statistical-analysis` | komunitas | 245 | SKILL.md | Sama dengan skill di `data-scientist` | P3 | |
+| [ ] | `EXPLAINABILITY_FAIRNESS` (reason code) | **`neon-reason-codes`** | in-house | 36 | folder | **Dasar regulasinya belum pasti: POJK 11/2022 atau 22/2023, perlu dikonfirmasi Compliance.** Kode RC dan teksnya harus disetujui Compliance | **P1** | |
+| [ ] | `EXPLAINABILITY_FAIRNESS` (AIR) | `validating-ai-ethics-and-fairness` | plugin, MIT | 89 | SKILL.md | `pip install fairlearn/aif360`; menyarankan threshold adjustment (harus lewat H3); memberi `allowed-tools: Bash(python:*)` | P2 | |
+| [ ] | `MONITORING` (drift) | **`neon-drift-psi`** | in-house | 38 | folder | **Ambang approval-rate ±5/10 pp perlu dikonfirmasi Risk Policy**; jendela proxy DPD30/60 | **P1** | |
+| [ ] | `MONITORING` (SLO serving) | `slo-implementation` | komunitas | 274 | SKILL.md | Bersih; fokus ke infrastruktur | P3 | |
+| [ ] | `MONITORING` (GenAI) | `querying-mlflow-metrics` | MLflow resmi | 67 | folder | Script `fetch_metrics.py` POST ke server yang diberikan. Pastikan hanya server internal | P2 | |
+| [ ] | Red-team GenAI | `llm-evaluation` | komunitas | 145 | SKILL.md | Juri LLM dan bobot BERTScore harus lokal. Belum relevan untuk credit scoring | P3 | |
+
+### 5. `mrm-reviewer`: ±848 baris
+| ✓ | Tugas | Skill | Sumber | Baris | Install | Catatan review | Prioritas | Keputusan |
+|---|---|---|---|---|---|---|---|---|
+| [ ] | `MRM_REVIEW` keamanan | `security-review` | OWASP, CC BY-SA 4.0 | 312 | SKILL.md | Memberi `allowed-tools` Bash dan Task, tetapi `mrm-reviewer` tidak punya Bash, jadi tidak berpengaruh | P3 | |
+| [ ] | `MRM_REVIEW` privasi | `ai-model-privacy-audit` | plugin privacy, Apache-2.0 | 209 | SKILL.md | Tool dari GitHub (pakai mirror). Canary injection butuh H1. Memakai held-out data, padahal holdout hanya untuk evaluator | P2 | |
+| [ ] | `MRM_REVIEW` privasi | `gdpr-data-handling` | komunitas | 73 | SKILL.md | Tenggat GDPR tidak berlaku; petakan ke UU PDP | P3 | |
+| [ ] | `MRM_REVIEW` privasi | **`neon-pii-uupdp`** | in-house | 47 | folder | Sama dengan skill di `data-scientist` | **P1** | |
+| [ ] | `MRM_REVIEW` kesiapan produksi | `production-audit` | komunitas | 207 | SKILL.md | Berorientasi web app; lensa SR 11-7/OJK belum ada | P3 | |
+
+### 6. `neon-supervisor`: ±438 baris
+| ✓ | Tugas | Skill | Sumber | Baris | Install | Catatan review | Prioritas | Keputusan |
+|---|---|---|---|---|---|---|---|---|
+| [ ] | Diagnosis `STALLED`/`BLOCKED` | `incident-runbook-templates` | komunitas | 135 | SKILL.md | Contoh `aws eks update-kubeconfig`; rollback harus lewat git revert | P2 | |
+| [ ] | Handoff eskalasi | `on-call-handoff-patterns` | komunitas | 70 | SKILL.md | Menyebut Slack, PagerDuty, Loom; ganti ke kanal internal | P3 | |
+| [ ] | Review pasca-insiden | `postmortem-writing` | komunitas | 233 | SKILL.md | Template 1 hilang (format rusak) | P3 | |
+
+---
+
+## B. Skill yang dibutuhkan tetapi BELUM ADA (usulan ditulis in-house)
+
+| Agent | Tugas | Kebutuhan | Kenapa belum ada | Keputusan |
+|---|---|---|---|---|
+| `faang-principal-architect` | AI Security | Attack tree khusus AI/ML: poisoning, model inversion, ekstraksi model lewat API skor, kebocoran holdout | Skill yang ada generik (contoh account takeover) | |
+| `ml-engineer` | `FEATURE_ENGINEERING` | Feature store (offline/online, materialisasi, TTL) secara detail | `neon-mlops` hanya membahas prinsip; kandidat upstream (Feast/Tecton di `implementing-mlops`) ditolak | |
+| `ml-engineer` | `INFRA_GITOPS_RELEASE` | GitOps Argo/Flux internal: app-of-apps, canary/blue-green, sync hanya setelah H2 | `gitops-workflow` ditolak (install dari internet, `kubectl apply` URL publik) | |
+| `ml-engineer` | `INFERENCE_OPTIMIZATION` | Ekspor ONNX/Treelite untuk model tabular, uji paritas | `quantized-export` khusus LLM | |
+| `evaluator-calibrator` | `EVALUATION_HOLDOUT` | Kalibrasi PD (Platt/isotonic), ECE, uji Hosmer-Lemeshow/binomial per grade | Belum ada kandidat | |
+| `evaluator-calibrator` | Red-team GenAI | Evaluasi GenAI dengan juri internal (lokalisasi paket MLflow `agent-evaluation`/`build-a-scorer`) | 9 skill MLflow GenAI ditunda | |
+| `mrm-reviewer` | `MRM_REVIEW` | Checklist validasi SR 11-7 + POJK/SEOJK manajemen risiko model | `production-audit` berorientasi web app | |
+| `neon-supervisor` | Diagnosis | Runbook khusus factory: gate gagal, rework loop, verifikasi receipt Ed25519 | Skill yang ada generik | |
+
+---
+
+## C. Pertanyaan yang perlu dijawab saat review
+
+1. **Regulasi reason code:** POJK 11/2022 atau POJK 22/2023? (berdampak ke `neon-reason-codes`)
+2. **Ambang monitoring:** apakah approval-rate shift ±5 pp (warning) dan ±10 pp (critical) disetujui Risk Policy? (berdampak ke `neon-drift-psi`)
+3. **ECE:** gate di `config.py` memakai 0,05, sedangkan keputusan rapat credit scoring 0,02. Mana yang berlaku?
+4. **Lisensi:** banyak skill komunitas tidak mencantumkan lisensi. Apakah tetap boleh dipakai internal, atau ditulis ulang in-house?
+5. **Konteks `ml-engineer`** sekitar 1.231 baris. Apakah `k8s-security-policies` (347 baris) dan `python-testing-patterns` (278 baris) perlu di-preload, atau cukup disimpan di pustaka?
+6. **Paket GenAI MLflow:** dilokalkan sekarang, atau ditunda sampai ada use case GenAI/RAG?
+7. **Isi `vendor/`:** apakah 12 skill yang ditolak tetap disimpan di repo sebagai referensi, atau dihapus?

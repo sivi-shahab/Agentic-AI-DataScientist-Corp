@@ -1,0 +1,182 @@
+{
+  "ai-model-privacy-audit": {
+    "library": "neon-skills/vendor/ai-model-privacy-audit",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "af78bc9c3dcf327fbc72df645c056e838ba7a0dd462af22d055112a7b43f85ce"
+  },
+  "airflow-dag-patterns": {
+    "library": "neon-skills/vendor/airflow-dag-patterns",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "d66d5e8d02f587ee5a11d2804155fcb396a4746d3423758ea5c29e4ab4488f1b"
+  },
+  "architecture-decision-records": {
+    "library": "neon-skills/vendor/architecture-decision-records",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "aae8098292356e7237b6f3b5f3e736d2bdb544eb70a20e7288e3298edec46686"
+  },
+  "attack-tree-construction": {
+    "library": "neon-skills/vendor/attack-tree-construction",
+    "mode": "dir",
+    "files": 2,
+    "sha256": "ca93f87d33d5828f34d6c1b275ac9473e3acdede6cfdd5e2782956fedb1115eb"
+  },
+  "data-lineage-tracking": {
+    "library": "neon-skills/vendor/data-lineage-tracking",
+    "mode": "dir",
+    "files": 5,
+    "sha256": "65f032792128262927954703c5278fc44f84ce3677b142b389957fc464c62c06"
+  },
+  "data-quality-frameworks": {
+    "library": "neon-skills/vendor/data-quality-frameworks",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "82a5c074780b695e905034ec0d7e328d9d31f2f56fa0fb08e2c0186a91775c09"
+  },
+  "deployment-pipeline-design": {
+    "library": "neon-skills/vendor/deployment-pipeline-design",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "6f2e80032106552bf36d045d53f3a5e2f827f1c004639887e5da9f4990c24b6d"
+  },
+  "gdpr-data-handling": {
+    "library": "neon-skills/vendor/gdpr-data-handling",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "878f5d65de41e6892e1a3c36627ac250296b4af4cab7f65db08739a5fd9627e6"
+  },
+  "helm-chart-scaffolding": {
+    "library": "neon-skills/vendor/helm-chart-scaffolding",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "669fe4602bc8a18dd3c0aaf14654e9dbf364087154b1bfba1d66f9f841689ed8"
+  },
+  "incident-runbook-templates": {
+    "library": "neon-skills/vendor/incident-runbook-templates",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "54124d67701a8329608cc5771cb68ec8d27a8882f5db4ee25d19dea94090621e"
+  },
+  "k8s-security-policies": {
+    "library": "neon-skills/vendor/k8s-security-policies",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "bb4c004940b8b7044f402035bcfd6bcbc839f4b043f1326b52968adfd09ceefd"
+  },
+  "llm-evaluation": {
+    "library": "neon-skills/vendor/llm-evaluation",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "6e3d9964681a5b765070038f2ce00c3b6f40cc76015e548978cc5e8a65dff4e8"
+  },
+  "mlflow-onboarding": {
+    "library": "neon-skills/vendor/mlflow-onboarding",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "2ee702954ca6c0264ca374fa6c1af981b7529267a2da473bfcdecdbb2f9bd969"
+  },
+  "neon-drift-psi": {
+    "library": "neon-skills/inhouse/neon-drift-psi",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "d86793a7df0ea4b0dda80f3fd21dab191e58fca18822808a61562d3878472aee"
+  },
+  "neon-leakage-oot": {
+    "library": "neon-skills/inhouse/neon-leakage-oot",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "a52d308ad8252b4e3cc535ad3deedf56dd6b6c5893066095d3f1c360b04eba09"
+  },
+  "neon-mlops": {
+    "library": "neon-skills/inhouse/neon-mlops",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "522613678306ee9af2fa6b07241d4f576888074c64fd755906a57dcc07b34f0f"
+  },
+  "neon-pii-uupdp": {
+    "library": "neon-skills/inhouse/neon-pii-uupdp",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "4fc07bf7d67d1f59292b1f670d11cf251d41e86bbe5a12d3b5f22d91410c4916"
+  },
+  "neon-reason-codes": {
+    "library": "neon-skills/inhouse/neon-reason-codes",
+    "mode": "dir",
+    "files": 1,
+    "sha256": "384ddeebe2be4db551c642dcb2ca8804a6f6f100f1eec3077c704e02f7ad7aff"
+  },
+  "on-call-handoff-patterns": {
+    "library": "neon-skills/vendor/on-call-handoff-patterns",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "4467aa71b969d46583717c6a50bd91e06d708afd7f691ecf3d22d0e32860c54b"
+  },
+  "postmortem-writing": {
+    "library": "neon-skills/vendor/postmortem-writing",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "a4da4b1b2af75217b7d6f7b0a7084a519d41cf7db96539c45defe81d4181376a"
+  },
+  "product-capability": {
+    "library": "neon-skills/vendor/product-capability",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "370be4543858042d88aa5be20a0c0e4cfc8aba36b34890eca61febd06eec9dd8"
+  },
+  "production-audit": {
+    "library": "neon-skills/vendor/production-audit",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "0d05555a7b8613d1d8fda4e493ae901bbe4f9ec0925eaedc3d08632eec40820e"
+  },
+  "python-testing-patterns": {
+    "library": "neon-skills/vendor/python-testing-patterns",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "855da4936f921e6af2fb49b828a25ef2e3981310c427c398f5adfb35af1b7d21"
+  },
+  "querying-mlflow-metrics": {
+    "library": "neon-skills/vendor/querying-mlflow-metrics",
+    "mode": "dir",
+    "files": 3,
+    "sha256": "bbd428064bd2ee7e972c7aa92d347e17a71dc096c96411fbe3143831daa7d2d0"
+  },
+  "security-review": {
+    "library": "neon-skills/vendor/security-review",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "5a53c63feb8cd318e60d13f5c12cbce8148d941359bbd291cbdfe8521cc7753c"
+  },
+  "slo-implementation": {
+    "library": "neon-skills/vendor/slo-implementation",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "c200f934ab3a66f7705aaed3e3127be77e3f1b09570ec03168ec55880dd539b3"
+  },
+  "statistical-analysis": {
+    "library": "neon-skills/vendor/statistical-analysis",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "277f41b3b27a069ae93d9b1636260e815fa17407c176e911f4a8b1d2e501eae2"
+  },
+  "stride-analysis-patterns": {
+    "library": "neon-skills/vendor/stride-analysis-patterns",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "b03ba905cf37ef5b75b61e5cb0bf19f048122af6d4f83f0df01bcb9235bb04f7"
+  },
+  "threat-mitigation-mapping": {
+    "library": "neon-skills/vendor/threat-mitigation-mapping",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "85f6e03da2405d333c96d55927fc55fe181b3ec8099fb3b3996e0a870f8d00da"
+  },
+  "validating-ai-ethics-and-fairness": {
+    "library": "neon-skills/vendor/validating-ai-ethics-and-fairness",
+    "mode": "skill_md",
+    "files": 1,
+    "sha256": "d1299eaafe5e2446a10f5c4923590d237261255ef62bd637e4ddbd3afae302dc"
+  }
+}

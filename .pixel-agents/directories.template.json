@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "directories": [
+    {
+      "name": "Neon Banking AI DS Factory",
+      "path": "${WORKSPACE_ROOT}",
+      "preferredAreas": [
+        "Governance & Bar-Raiser",
+        "Data & Research Lab",
+        "Build & Holdout Vault",
+        "XAI & GitOps Ops"
+      ],
+      "defaultCharacters": [
+        "faang-principal-architect",
+        "data-scientist",
+        "ml-engineer",
+        "evaluator-calibrator",
+        "mrm-reviewer"
+      ],
+      "settings": {
+        "showWorkspaceFolders": true,
+        "watchAllSessions": true,
+        "skipPermissions": false,
+        "chimeOnHumanGate": true
+      }
+    }
+  ]
+}

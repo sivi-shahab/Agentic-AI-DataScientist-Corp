@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ResearchPlanArtifact",
+  "type": "object",
+  "required": [
+    "run_id",
+    "use_case",
+    "cited_knowledge_refs",
+    "hypotheses",
+    "ablation_matrix",
+    "fmea_register",
+    "crisp_mlq_checklist"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "use_case": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cited_knowledge_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "hypotheses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "statement",
+          "expected_metric_lift",
+          "falsification_criterion"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "expected_metric_lift": {
+            "type": "string"
+          },
+          "falsification_criterion": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ablation_matrix": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "exp_id",
+          "model_family",
+          "feature_set_ref",
+          "is_baseline",
+          "hypothesis_ids"
+        ],
+        "properties": {
+          "exp_id": {
+            "type": "string"
+          },
+          "model_family": {
+            "type": "string"
+          },
+          "feature_set_ref": {
+            "type": "string"
+          },
+          "is_baseline": {
+            "type": "boolean"
+          },
+          "hypothesis_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "fmea_register": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "fm_id",
+          "stage",
+          "failure_mode",
+          "severity",
+          "occurrence",
+          "detection",
+          "rpn",
+          "mitigation_control",
+          "automated_gate_ref"
+        ],
+        "properties": {
+          "fm_id": {
+            "type": "string",
+            "pattern": "^FM-[0-9]+$"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "data_ingestion",
+              "feature_engineering",
+              "modeling",
+              "calibration_fairness",
+              "inference_serving",
+              "post_production_drift"
+            ]
+          },
+          "failure_mode": {
+            "type": "string",
+            "minLength": 8
+          },
+          "severity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "occurrence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "detection": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "rpn": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 125
+          },
+          "mitigation_control": {
+            "type": "string",
+            "minLength": 10
+          },
+          "automated_gate_ref": {
+            "type": "string",
+            "minLength": 3
+          }
+        }
+      }
+    },
+    "crisp_mlq_checklist": {
+      "type": "object",
+      "required": [
+        "business_and_data_understanding",
+        "data_preparation_and_leakage",
+        "modeling_and_reproducibility",
+        "evaluation_and_calibration",
+        "deployment_and_parity",
+        "monitoring_and_drift"
+      ],
+      "properties": {
+        "business_and_data_understanding": {
+          "type": "object",
+          "required": [
+            "status",
+            "verification_evidence"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "VERIFIED",
+                "PLANNED_WITH_GATE",
+                "UNADDRESSED"
+              ]
+            },
+            "verification_evidence": {
+              "type": "string",
+              "minLength": 8
+            }
+          }
+        },
+        "data_preparation_and_leakage": {
+          "type": "object",
+          "required": [
+            "status",
+            "verification_evidence"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "VERIFIED",
+                "PLANNED_WITH_GATE",
+                "UNADDRESSED"
+              ]
+            },
+            "verification_evidence": {
+              "type": "string",
+              "minLength": 8
+            }
+          }
+        },
+        "modeling_and_reproducibility": {
+          "type": "object",
+          "required": [
+            "status",
+            "verification_evidence"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "VERIFIED",
+                "PLANNED_WITH_GATE",
+                "UNADDRESSED"
+              ]
+            },
+            "verification_evidence": {
+              "type": "string",
+              "minLength": 8
+            }
+          }
+        },
+        "evaluation_and_calibration": {
+          "type": "object",
+          "required": [
+            "status",
+            "verification_evidence"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "VERIFIED",
+                "PLANNED_WITH_GATE",
+                "UNADDRESSED"
+              ]
+            },
+            "verification_evidence": {
+              "type": "string",
+              "minLength": 8
+            }
+          }
+        },
+        "deployment_and_parity": {
+          "type": "object",
+          "required": [
+            "status",
+            "verification_evidence"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "VERIFIED",
+                "PLANNED_WITH_GATE",
+                "UNADDRESSED"
+              ]
+            },
+            "verification_evidence": {
+              "type": "string",
+              "minLength": 8
+            }
+          }
+        },
+        "monitoring_and_drift": {
+          "type": "object",
+          "required": [
+            "status",
+            "verification_evidence"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "VERIFIED",
+                "PLANNED_WITH_GATE",
+                "UNADDRESSED"
+              ]
+            },
+            "verification_evidence": {
+              "type": "string",
+              "minLength": 8
+            }
+          }
+        }
+      }
+    }
+  }
+}

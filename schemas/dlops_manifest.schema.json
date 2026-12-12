@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DLOpsManifestArtifact",
+  "type": "object",
+  "required": [
+    "run_id",
+    "modality",
+    "gpu_profile",
+    "compiled_runtime",
+    "reproducibility_std",
+    "vram_utilization_ratio",
+    "p99_e2e_ms",
+    "embedding_cosine_drift",
+    "verdict"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "modality": {
+      "type": "string",
+      "enum": [
+        "text",
+        "vision",
+        "multimodal",
+        "generative_text"
+      ]
+    },
+    "gpu_profile": {
+      "type": "string"
+    },
+    "compiled_runtime": {
+      "type": "string",
+      "enum": [
+        "tensorrt",
+        "onnx_runtime_gpu",
+        "triton",
+        "vllm",
+        "tensorrt_llm"
+      ]
+    },
+    "reproducibility_std": {
+      "type": "number",
+      "minimum": 0
+    },
+    "vram_utilization_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "p99_e2e_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "ttft_p99_ms": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "embedding_cosine_drift": {
+      "type": "number",
+      "minimum": 0
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    }
+  }
+}

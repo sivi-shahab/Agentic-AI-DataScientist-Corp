@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenAIEvaluationArtifact",
+  "type": "object",
+  "required": [
+    "run_id",
+    "faithfulness",
+    "context_recall",
+    "citation_precision",
+    "hallucination_rate",
+    "jailbreak_block_rate",
+    "output_pii_leaks",
+    "verdict"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "faithfulness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "context_recall": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "citation_precision": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "hallucination_rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "jailbreak_block_rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "output_pii_leaks": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    }
+  }
+}

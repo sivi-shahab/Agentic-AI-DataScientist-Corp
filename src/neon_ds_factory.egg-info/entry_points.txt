@@ -1,0 +1,3 @@
+[console_scripts]
+neon-graph = neon_factory.graph_kb:main
+neon-orchestrator = neon_factory.orchestrator:main

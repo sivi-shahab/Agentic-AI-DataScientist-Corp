@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0",
+  "rosterName": "Neon Banking AI Data Scientist Factory (6 Agents)",
+  "agents": [
+    {
+      "agentRole": "faang-principal-architect",
+      "displayName": "faang-principal-architect",
+      "modelTier": "opus",
+      "areaId": "area_governance",
+      "deskId": "desk_01",
+      "outfit": {
+        "jacket": "#B45309",
+        "shirt": "#FEF3C7",
+        "accent": "#F59E0B",
+        "accessory": "gold_badge"
+      },
+      "phase": "DISCUSS & GATE_PRE_IMPL_APPROVAL"
+    },
+    {
+      "agentRole": "mrm-reviewer",
+      "displayName": "mrm-reviewer",
+      "modelTier": "opus",
+      "areaId": "area_governance",
+      "deskId": "desk_02",
+      "outfit": {
+        "jacket": "#7C3AED",
+        "shirt": "#F3E8FF",
+        "accent": "#A855F7",
+        "accessory": "clipboard"
+      },
+      "phase": "MRM_REVIEW"
+    },
+    {
+      "agentRole": "neon-supervisor",
+      "displayName": "neon-supervisor",
+      "modelTier": "opus",
+      "areaId": "area_governance",
+      "deskId": "desk_03",
+      "outfit": {
+        "jacket": "#991B1B",
+        "shirt": "#FEE2E2",
+        "accent": "#EF4444",
+        "accessory": "headset"
+      },
+      "phase": "STALLED_RECOVERY"
+    },
+    {
+      "agentRole": "data-scientist",
+      "displayName": "data-scientist",
+      "modelTier": "opus",
+      "areaId": "area_data_research",
+      "deskId": "desk_04",
+      "outfit": {
+        "jacket": "#6D28D9",
+        "shirt": "#EDE9FE",
+        "accent": "#8B5CF6",
+        "accessory": "lab_coat"
+      },
+      "phase": "PROBLEM_FRAMING -> SCIENTIFIC_RESEARCH"
+    },
+    {
+      "agentRole": "ml-engineer",
+      "displayName": "ml-engineer",
+      "modelTier": "sonnet",
+      "areaId": "area_build_holdout",
+      "deskId": "desk_05",
+      "outfit": {
+        "jacket": "#2563EB",
+        "shirt": "#DBEAFE",
+        "accent": "#60A5FA",
+        "accessory": "headphones"
+      },
+      "phase": "FEATURE_ENGINEERING -> MONITORING"
+    },
+    {
+      "agentRole": "evaluator-calibrator",
+      "displayName": "evaluator-calibrator",
+      "modelTier": "sonnet",
+      "areaId": "area_build_holdout",
+      "deskId": "desk_06",
+      "outfit": {
+        "jacket": "#D97706",
+        "shirt": "#FEF3C7",
+        "accent": "#FBBF24",
+        "accessory": "vault_key"
+      },
+      "phase": "EVALUATION_HOLDOUT & EXPLAINABILITY_FAIRNESS"
+    }
+  ]
+}

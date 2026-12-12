@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProblemFramingArtifact",
+  "type": "object",
+  "required": [
+    "run_id",
+    "modality",
+    "use_case",
+    "regulations",
+    "target_column",
+    "time_column",
+    "entity_column",
+    "split_strategy",
+    "primary_metric",
+    "requested_tables",
+    "status"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "modality": {
+      "type": "string",
+      "enum": [
+        "tabular",
+        "text",
+        "vision",
+        "multimodal",
+        "generative_text"
+      ]
+    },
+    "use_case": {
+      "type": "string",
+      "enum": [
+        "credit_scoring",
+        "fraud_aml",
+        "propensity",
+        "forecasting",
+        "nlp_classification",
+        "nlp_ner_extraction",
+        "cv_document_ocr",
+        "cv_ekyc_liveness",
+        "cv_object_detection",
+        "genai_rag_assistant",
+        "genai_domain_sft",
+        "genai_summarization"
+      ]
+    },
+    "regulations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "target_column": {
+      "type": "string",
+      "minLength": 1
+    },
+    "time_column": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_column": {
+      "type": "string",
+      "minLength": 1
+    },
+    "split_strategy": {
+      "type": "object"
+    },
+    "primary_metric": {
+      "type": "string"
+    },
+    "requested_tables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "READY_FOR_GATE_H1",
+        "NEEDS_CLARIFICATION"
+      ]
+    }
+  }
+}

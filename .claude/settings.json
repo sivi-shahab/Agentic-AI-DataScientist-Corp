@@ -1,0 +1,49 @@
+{
+  "env": {
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1"
+  },
+  "permissions": {
+    "deny": [
+      "WebSearch",
+      "WebFetch",
+      "Read(.neon/keys/*)",
+      "Edit(.claude/hooks/*)",
+      "Write(.claude/hooks/*)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(pip install*)",
+      "Bash(npm install*)",
+      "Bash(git push*)",
+      "Bash(kubectl apply*)",
+      "Bash(terraform apply*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|Glob|Grep|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/pre_tool_guard.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/post_tool_audit.py"
+          }
+        ]
+      }
+    ]
+  }
+}
